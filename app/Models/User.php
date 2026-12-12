@@ -53,4 +53,8 @@ class User extends Authenticatable
     public function transactions(): HasMany {
         return $this->hasMany(Transaction::class);
     }
+
+    public function credits(): HasMany {
+        return $this->hasMany(Credit::class);
+    }
 }

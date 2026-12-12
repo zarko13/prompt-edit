@@ -70,12 +70,12 @@ class BalanceService
         $data = [];
 
         try {
-            if (!$fromBalance && !$toBalance) {
+            if(!$fromBalance && !$toBalance) {
                 return new ServiceResponse(["One balance must be specified"], $data);
             }
 
             $amount = bcmul($amount, 1);
-            if ($amount <= 0) {
+            if($amount <= 0) {
                 return new ServiceResponse(["Amount must be grater than 0"], $data);
             }
 
