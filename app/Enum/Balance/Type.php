@@ -11,9 +11,9 @@ enum Type: int
     public function label(): string
     {
         return match ($this) {
-            self::AVAILABLE => 'Available',
-            self::RESERVATION => 'Reservation',
-            self::PLATFORM => 'Platfrom',
+            self::AVAILABLE => "Available",
+            self::RESERVATION => "Reservation",
+            self::PLATFORM => "Platfrom"
         };
     }
 }

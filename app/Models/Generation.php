@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Models;
+
+use App\Enum\Generation\Quality;
+use App\Enum\Generation\Size;
+use App\Enum\Generation\Status;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Generation extends Model
+{
+    use SoftDeletes;
+
+    protected $fillable = [
+        "user_id",
+        "reference",
+        "provider_reference",
+        "prompt",
+        "size",
+        "quality",
+        "reference_images",
+        "status",
+        "image_url",
+        "image_url_expires_at"
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            "size" => Size::class,
+            "quality" => Quality::class,
+            "status" => Status::class,
+            "image_url_expires_at" => "datetime"
+        ];
+    }
+
+    protected function displaySize(): Attribute
+    {
+        return new Attribute(
+            get: fn () => $this->size->label()
+        );
+    }
+
+    protected function displayQuality(): Attribute
+    {
+        return new Attribute(
+            get: fn () => $this->quality->label()
+        );
+    }
+
+    protected function displayStatus(): Attribute
+    {
+        return new Attribute(
+            get: fn () => $this->status->label()
+        );
+    }
+
+    protected function hasImage(): Attribute
+    {
+        return new Attribute(
+            get: fn () => $this->image_url && $this->image_url_expires_at && $this->image_url_expires_at->isNowOrFuture()
+        );
+    }
+
+    public function user() : BelongsTo {
+        return $this->belongsTo(User::class);
+    }
+
+    public function transactions() : MorphMany {
+        return $this->morphMany(Transaction::class, 'transactionable');
+    }
+}

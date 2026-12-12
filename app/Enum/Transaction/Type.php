@@ -9,7 +9,7 @@ enum Type: int
     public function label(): string
     {
         return match ($this) {
-            self::CREDIT => 'Credit'
+            self::CREDIT => "Credit"
         };
     }
 }
