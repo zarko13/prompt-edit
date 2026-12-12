@@ -2,6 +2,7 @@
 
 namespace App\Repositories\PixelForge;
 
+use App\DTO\PixelForge\PricesDto;
 use App\Models\Generation;
 use App\Repositories\ServiceResponse;
 use Exception;
@@ -23,7 +24,7 @@ class PixelForgeService
             }
             
 
-            $data["prices"] = $result["data"];
+            $data["prices"] = PricesDto::from($result["data"]);
         } catch (Exception $error) {
             Log::error("Failed to get prices.Error:" . $error);
             $errors[] = "Failed to get prices";

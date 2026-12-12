@@ -2,11 +2,12 @@
 
 namespace App\Console\Commands;
 
-use App\Repositories\PixelForge\PixelForgeService;
+use App\Enum\Generation\Quality;
+use App\Enum\Generation\Size;
+use App\Repositories\Generation\GenerationService;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
-use Illuminate\Support\Carbon;
 
 #[Signature('test:test')]
 #[Description('Command description')]
@@ -17,6 +18,8 @@ class TestCommand extends Command
      */
     public function handle()
     {
-        
+        $estimate = GenerationService::estimateGenration("absaas", Size::SQUARE, Quality::HIGH, [])->returnOrFail()->data;
+
+        dd($estimate);
     }
 }

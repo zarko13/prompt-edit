@@ -5,9 +5,12 @@ namespace App\Models;
 use App\Enum\Generation\Quality;
 use App\Enum\Generation\Size;
 use App\Enum\Generation\Status;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -25,7 +28,7 @@ class Generation extends Model
         "reference_images",
         "status",
         "image_url",
-        "image_url_expires_at"
+        "image_url_expires_at",
     ];
 
     protected function casts(): array
@@ -34,7 +37,7 @@ class Generation extends Model
             "size" => Size::class,
             "quality" => Quality::class,
             "status" => Status::class,
-            "image_url_expires_at" => "datetime"
+            "image_url_expires_at" => "datetime",
         ];
     }
 
@@ -66,11 +69,33 @@ class Generation extends Model
         );
     }
 
-    public function user() : BelongsTo {
+    public function user(): BelongsTo
+    {
         return $this->belongsTo(User::class);
     }
 
-    public function transactions() : MorphMany {
+    public function transactions(): MorphMany
+    {
         return $this->morphMany(Transaction::class, 'transactionable');
+    }
+
+    public function generationBreakdowns(): HasMany
+    {
+        return $this->hasMany(GenerationBreakdown::class);
+    }
+
+    public function estimateBreakdown(): HasOne
+    {
+        return $this->hasOne(GenerationBreakdown::class)->estimateType();
+    }
+
+    public function actualBreakdown(): HasOne
+    {
+        return $this->hasOne(GenerationBreakdown::class)->estimateType();
+    }
+
+    public function scopeUnresolved(Builder $query): Builder
+    {
+        return $query->whereIn("status", [Status::QUEUED, Status::PROCESSING]);
     }
 }

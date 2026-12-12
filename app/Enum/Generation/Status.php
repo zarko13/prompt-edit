@@ -4,18 +4,18 @@ namespace App\Enum\Generation;
 
 enum Status: int
 {
-    case PENDING = 1;
+    case QUEUED = 1;
     case PROCESSING = 2;
     case FAILED = 3;
-    case COMPLETED = 4;
+    case SUCCEEDED = 4;
 
     public function label(): string
     {
         return match ($this) {
-            self::PENDING => "Pending",
+            self::QUEUED => "Queued",
             self::PROCESSING => "Processing",
             self::FAILED => "Failed",
-            self::COMPLETED => "Completed"
+            self::SUCCEEDED => "Succeeded"
         };
     }
 

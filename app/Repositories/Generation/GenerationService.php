@@ -1,0 +1,225 @@
+<?php
+
+namespace App\Repositories\Generation;
+
+use App\Constants\Number;
+use App\Dto\Generation\CostBreakdownDto;
+use App\Dto\Generation\GenerationEstimateDto;
+use App\Dto\Generation\TokenBreakdownDto;
+use App\DTO\PixelForge\TokenConfigDto;
+use App\DTO\PixelForge\TokenRatesDto;
+use App\Enum\Balance\Type;
+use App\Enum\Generation\Quality;
+use App\Enum\Generation\Size;
+use App\Enum\Generation\Status;
+use App\Enum\GenerationBreakdown\Type as GenerationBreakdownType;
+use App\Enum\Transaction\Type as TransactionType;
+use App\Models\Generation;
+use App\Models\GenerationBreakdown;
+use App\Models\User;
+use App\Repositories\Balance\BalanceRepository;
+use App\Repositories\Balance\BalanceService;
+use App\Repositories\PixelForge\PixelForgeService;
+use App\Repositories\ServiceResponse;
+use Exception;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+
+class GenerationService
+{
+    private static function calculatePromptTokens(string $prompt, int $charsPerToken, float $variance): ServiceResponse
+    {
+        $errors = null;
+        $data = [];
+
+        try {
+
+            $numberOfChars = grapheme_strlen($prompt);
+            $tokens = bcceil(bcdiv($numberOfChars, $charsPerToken));
+            $variance = bcceil(bcmul($tokens, $variance));
+            $tokensWithVariance = bcadd($tokens, $variance);
+
+            $data["tokens"] = $tokensWithVariance;
+        } catch (Exception $error) {
+            Log::error("Failed to calculate prompt tokens.Error:" . $error);
+            $errors[] = "Failed to calculate prompt tokens";
+        }
+
+        return new ServiceResponse($errors, $data);
+    }
+
+    private static function calculateReferenceImagesTokens(array $referenceImages, int $tokensPerImage): ServiceResponse
+    {
+        $errors = null;
+        $data = [];
+
+        try {
+
+            $tokens = bcmul(count($referenceImages), $tokensPerImage);
+
+            $data["tokens"] = $tokens;
+        } catch (Exception $error) {
+            Log::error("Failed to calculate reference images tokens.Error:" . $error);
+            $errors[] = "Failed to calculate reference images tokens";
+        }
+
+        return new ServiceResponse($errors, $data);
+    }
+
+    private static function calculateTokens(string $prompt, Size $size, Quality $quality, array $referenceImages, TokenConfigDto $tokenConfig): ServiceResponse
+    {
+        $errors = null;
+        $data = [];
+
+        try {
+
+            $promptTokens = self::calculatePromptTokens($prompt, $tokenConfig->charactersPerTextToken, $tokenConfig->textTokenVariance)->returnOrFail()->data["tokens"];
+            $imagesTokens = self::calculateReferenceImagesTokens($referenceImages, $tokenConfig->perReferenceImage)->returnOrFail()->data["tokens"];
+            $outputTokens = $tokenConfig->output->forQuality($quality)->forSize($size);
+            $reasoningTokens = $tokenConfig->reasoning->forQuality($quality)->max;
+
+            $data["tokens"] = new TokenBreakdownDto($promptTokens, $imagesTokens, $outputTokens, $reasoningTokens);
+        } catch (Exception $error) {
+            Log::error("Failed to calculate tokens.Error:" . $error);
+            $errors[] = "Failed to calculate tokens";
+        }
+
+        return new ServiceResponse($errors, $data);
+    }
+
+    private static function calculateTokensCost(TokenBreakdownDto $tokens, TokenRatesDto $rates): ServiceResponse
+    {
+        $errors = null;
+        $data = [];
+
+        try {
+
+            $promptCost = self::calculateTokenCost($tokens->promptTokens, $rates->inputTextTokens)->returnOrFail()->data["cost"];
+            $imagesCost = self::calculateTokenCost($tokens->imagesTokens, $rates->inputImageTokens)->returnOrFail()->data["cost"];
+            $outputCost = self::calculateTokenCost($tokens->outputTokens, $rates->outputTokens)->returnOrFail()->data["cost"];
+            $reasoningCost = self::calculateTokenCost($tokens->reasoningTokens, $rates->reasoningTokens)->returnOrFail()->data["cost"];
+
+            $data["costs"] = new CostBreakdownDto($promptCost, $imagesCost, $outputCost, $reasoningCost);
+        } catch (Exception $error) {
+            Log::error("Failed to calculate tokens cost.Error:" . $error);
+            $errors[] = "Failed to calculate tokens cost";
+        }
+
+        return new ServiceResponse($errors, $data);
+    }
+
+    private static function calculateTokenCost(int $tokens, string $rate): ServiceResponse
+    {
+        $errors = null;
+        $data = [];
+
+        try {
+
+            $cost = bcdiv(bcmul($tokens, $rate), Number::TOKENS_UNIT);
+
+            $data["cost"] = $cost;
+        } catch (Exception $error) {
+            Log::error("Failed to calculate tokens cost.Error:" . $error);
+            $errors[] = "Failed to calculate tokens cost";
+        }
+
+        return new ServiceResponse($errors, $data);
+    }
+
+    public static function estimateGenration(string $prompt, Size $size, Quality $quality, array $referenceImages): ServiceResponse
+    {
+        $errors = null;
+        $data = [];
+
+        try {
+            $prices = PixelForgeService::getPrices()->returnOrFail()->data["prices"];
+
+            $tokenBrakedown = self::calculateTokens($prompt, $size, $quality, $referenceImages, $prices->tokens)->returnOrFail()->data["tokens"];
+            $costBrakedown = self::calculateTokensCost($tokenBrakedown, $prices->rates)->returnOrFail()->data["costs"];
+
+            $data["estimate"] = new GenerationEstimateDto($tokenBrakedown, $costBrakedown, $prices);
+        } catch (Exception $error) {
+            Log::error("Failed to estiamte genration.Error:" . $error);
+            $errors[] = "Failed to estiamte genration";
+        }
+
+        return new ServiceResponse($errors, $data);
+    }
+
+    public static function createGenration(User $user, string $prompt, Size $size, Quality $quality, array $referenceImages): ServiceResponse
+    {
+        $errors = null;
+        $data = [];
+
+        try {
+
+            if(count($referenceImages) > Number::MAX_REFERENCE_IMAGES){
+                return new ServiceResponse(["Maximum " . Number::MAX_REFERENCE_IMAGES . " reference images are allowed"], $data);
+            }
+
+            if(grapheme_strlen($prompt) > Number::MAX_CHARS){
+                return new ServiceResponse(["Maximum " . Number::MAX_CHARS . " chars is allowed"], $data);
+            }
+
+            $unresolvedGenrationsCount = GenerationRepository::getUserUnresolvedGenrationsCount($user);
+            if ($unresolvedGenrationsCount) {
+                return new ServiceResponse(["Please wait for your current generations to finish before starting a new one"], $data);
+            }
+
+            $availableBalance = BalanceRepository::getClientBalanceOrFail($user, Type::AVAILABLE);
+            $reservationBalance = BalanceRepository::getClientBalanceOrFail($user, Type::RESERVATION);
+
+            $estimate = self::estimateGenration($prompt, $size, $quality, $referenceImages)->returnOrFail()->data["estimate"];
+
+            if ($estimate->total > $availableBalance->balance) {
+                return new ServiceResponse(["Insufficient balance"], $data);
+            }
+
+            DB::beginTransaction();
+
+            $generation = Generation::create([
+                "user_id" => $user->id,
+                "reference" => Str::uuid(),
+                "prompt" => $prompt,
+                "size" => $size,
+                "quality" => $quality,
+                "reference_images" => $referenceImages,
+                "status" => Status::QUEUED,
+            ]);
+
+            GenerationBreakdown::create([
+                "generation_id" => $generation->id,
+                "type" => GenerationBreakdownType::ESTIMATE,
+                "prompt_tokens" => $estimate->tokens->promptTokens,
+                "prompt_rate" => $estimate->prices->rates->inputTextTokens,
+                "prompt_cost" => $estimate->costs->promptCost,
+                "images_tokens" => $estimate->tokens->imagesTokens,
+                "images_rate" => $estimate->prices->rates->inputImageTokens,
+                "images_cost" => $estimate->costs->imagesCost,
+                "output_tokens" => $estimate->tokens->outputTokens,
+                "output_rate" => $estimate->prices->rates->outputTokens,
+                "output_cost" => $estimate->costs->outputCost,
+                "reasoning_tokens" => $estimate->tokens->reasoningTokens,
+                "reasoning_rate" => $estimate->prices->rates->reasoningTokens,
+                "reasoning_cost" => $estimate->costs->reasoningCost,
+                "tokens" => $estimate->tokens->totalTokens,
+                "provider_cost" => $estimate->costs->total,
+                "fee" => $estimate->fee,
+                "cost" => $estimate->total,
+            ]);
+
+            BalanceService::storeTxAndUpdateBalances($generation, $estimate->total, TransactionType::RESERVATION, $availableBalance, $reservationBalance, $user)->returnOrFail();
+            PixelForgeService::createGeneration($generation)->returnOrFail();
+
+            DB::commit();
+            $data["generation"] = $generation;
+        } catch (Exception $error) {
+            DB::rollBack();
+            Log::error("Failed to create generation.Error:" . $error);
+            $errors[] = "Failed to create generation";
+        }
+
+        return new ServiceResponse($errors, $data);
+    }
+}
