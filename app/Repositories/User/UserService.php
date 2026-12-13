@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Log;
 class UserService
 {
 
-    public static function registerUser(string $name, string $email, string $password): ServiceResponse
+    public static function register(string $name, string $email, string $password): ServiceResponse
     {
         $errors = null;
         $data = [];
@@ -38,6 +38,8 @@ class UserService
             BalanceService::createUserBalances($user)->returnOrFail();
 
             DB::commit();
+
+            Auth::login($user);
 
             $data['user'] = $user;
         } catch (Exception $error) {
