@@ -26,9 +26,9 @@ return new class extends Migration
             $table->decimal("reasoning_rate", 30, Number::PRECISION);
             $table->decimal("reasoning_cost", 30, Number::PRECISION);
             $table->integer("tokens");
-            $table->integer("provider_cost");
-            $table->integer("fee");
-            $table->integer("cost");
+            $table->decimal("provider_cost", 30, Number::PRECISION);
+            $table->decimal("profit", 30, Number::PRECISION);
+            $table->decimal("total", 30, Number::PRECISION);
             $table->timestamps();
             $table->softDeletes();
         });

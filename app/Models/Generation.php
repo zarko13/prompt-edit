@@ -29,6 +29,9 @@ class Generation extends Model
         "status",
         "image_url",
         "image_url_expires_at",
+        "completed_at",
+        "markup_percentage",
+        "error"
     ];
 
     protected function casts(): array
@@ -38,6 +41,8 @@ class Generation extends Model
             "quality" => Quality::class,
             "status" => Status::class,
             "image_url_expires_at" => "datetime",
+            "completed_at" => "datetime",
+            "error" => "array",
         ];
     }
 

@@ -18,9 +18,10 @@ test('calculates an estimate from typed provider prices and only exposes the tot
 
     expect($response->errors)->toBeNull();
     $estimate = $response->returnOrFail()->data['estimate'];
-    expect($estimate->costs->total)->toBe('0.365660000000');
-    expect($estimate->fee)->toBe('0.091415000000');
-    expect($estimate->total)->toBe('0.457075000000');
-    expect($estimate->toArray())->toBe(['total' => '0.457075000000']);
+    expect($estimate->costs->providerCost)->toBe("0.365660000000");
+    expect($estimate->costs->profit)->toBe("0.091415000000");
+    expect($estimate->costs->total)->toBe("0.457075000000");
+    expect($estimate->costs->markupPercentage)->toBe(25.0);
+    expect($estimate->toArray())->toBe(["costs" => ["total" => "0.457075000000"]]);
     Http::assertSentCount(1);
 });

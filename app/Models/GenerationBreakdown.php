@@ -30,8 +30,8 @@ class GenerationBreakdown extends Model
         "reasoning_cost",
         "tokens",
         "provider_cost",
-        "fee",
-        "cost",
+        "profit",
+        "total",
     ];
 
     protected function casts(): array

@@ -79,7 +79,7 @@ class BalanceService
                 return new ServiceResponse(["Amount must be grater than 0"], $data);
             }
 
-            if($fromBalance && $fromBalance < $amount){
+            if($fromBalance && $fromBalance->balance < $amount){
                 return new ServiceResponse(["Insufficient balance"], $data);
             }
 
@@ -101,7 +101,7 @@ class BalanceService
             }
 
             if($toBalance){
-                $fromBalance->increment("balance", $amount);
+                $toBalance->increment("balance", $amount);
                 BalanceUpdated::dispatch($toBalance);
             }
 

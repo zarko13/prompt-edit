@@ -3,19 +3,24 @@
 namespace App\Dto\Generation;
 
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
 
 class CostBreakdownDto extends Data
 {
-    #[Computed]
-    public readonly string $total;
+    #[Hidden, Computed]
+    public readonly string $providerCost;
 
     public function __construct(
+        #[Hidden]
         public readonly string $promptCost,
+        #[Hidden]
         public readonly string $imagesCost,
+        #[Hidden]
         public readonly string $outputCost,
+        #[Hidden]
         public readonly string $reasoningCost
     ) {
-        $this->total = bcadd(bcadd(bcadd($this->promptCost, $this->imagesCost), $this->outputCost), $this->reasoningCost);
+        $this->providerCost = bcadd(bcadd($this->promptCost, $this->imagesCost),bcadd($this->outputCost, $this->reasoningCost));
     }
 }

@@ -3,7 +3,9 @@
 namespace App\Repositories\Generation;
 
 use App\Constants\Number;
+use App\Dto\Generation\ActualCostBreakdownDto;
 use App\Dto\Generation\CostBreakdownDto;
+use App\Dto\Generation\EstimatedCostBreakdownDto;
 use App\Dto\Generation\GenerationEstimateDto;
 use App\Dto\Generation\TokenBreakdownDto;
 use App\DTO\PixelForge\TokenConfigDto;
@@ -22,6 +24,7 @@ use App\Repositories\Balance\BalanceService;
 use App\Repositories\PixelForge\PixelForgeService;
 use App\Repositories\ServiceResponse;
 use Exception;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -137,8 +140,9 @@ class GenerationService
 
             $tokenBrakedown = self::calculateTokens($prompt, $size, $quality, $referenceImages, $prices->tokens)->returnOrFail()->data["tokens"];
             $costBrakedown = self::calculateTokensCost($tokenBrakedown, $prices->rates)->returnOrFail()->data["costs"];
+            $estimatedCosts = EstimatedCostBreakdownDto::fromCosts($costBrakedown);
 
-            $data["estimate"] = new GenerationEstimateDto($tokenBrakedown, $costBrakedown, $prices);
+            $data["estimate"] = new GenerationEstimateDto($tokenBrakedown, $estimatedCosts, $prices);
         } catch (Exception $error) {
             Log::error("Failed to estiamte genration.Error:" . $error);
             $errors[] = "Failed to estiamte genration";
@@ -154,11 +158,11 @@ class GenerationService
 
         try {
 
-            if(count($referenceImages) > Number::MAX_REFERENCE_IMAGES){
+            if (count($referenceImages) > Number::MAX_REFERENCE_IMAGES) {
                 return new ServiceResponse(["Maximum " . Number::MAX_REFERENCE_IMAGES . " reference images are allowed"], $data);
             }
 
-            if(grapheme_strlen($prompt) > Number::MAX_CHARS){
+            if (grapheme_strlen($prompt) > Number::MAX_CHARS) {
                 return new ServiceResponse(["Maximum " . Number::MAX_CHARS . " chars is allowed"], $data);
             }
 
@@ -172,7 +176,7 @@ class GenerationService
 
             $estimate = self::estimateGenration($prompt, $size, $quality, $referenceImages)->returnOrFail()->data["estimate"];
 
-            if ($estimate->total > $availableBalance->balance) {
+            if ($estimate->costs->total > $availableBalance->balance) {
                 return new ServiceResponse(["Insufficient balance"], $data);
             }
 
@@ -186,6 +190,7 @@ class GenerationService
                 "quality" => $quality,
                 "reference_images" => $referenceImages,
                 "status" => Status::QUEUED,
+                "markup_percentage" => $estimate->costs->markupPercentage
             ]);
 
             GenerationBreakdown::create([
@@ -204,12 +209,12 @@ class GenerationService
                 "reasoning_rate" => $estimate->prices->rates->reasoningTokens,
                 "reasoning_cost" => $estimate->costs->reasoningCost,
                 "tokens" => $estimate->tokens->totalTokens,
-                "provider_cost" => $estimate->costs->total,
-                "fee" => $estimate->fee,
-                "cost" => $estimate->total,
+                "provider_cost" => $estimate->costs->providerCost,
+                "profit" => $estimate->costs->profit,
+                "total" => $estimate->costs->total,
             ]);
 
-            BalanceService::storeTxAndUpdateBalances($generation, $estimate->total, TransactionType::RESERVATION, $availableBalance, $reservationBalance, $user)->returnOrFail();
+            BalanceService::storeTxAndUpdateBalances($generation, $estimate->costs->total, TransactionType::RESERVATION, $availableBalance, $reservationBalance, $user)->returnOrFail();
             PixelForgeService::createGeneration($generation)->returnOrFail();
 
             DB::commit();
@@ -218,6 +223,158 @@ class GenerationService
             DB::rollBack();
             Log::error("Failed to create generation.Error:" . $error);
             $errors[] = "Failed to create generation";
+        }
+
+        return new ServiceResponse($errors, $data);
+    }
+
+    public static function handleProcessingWebhook(Generation $generation): ServiceResponse
+    {
+        $errors = null;
+        $data = [];
+
+        try {
+
+            if ($generation->status != Status::QUEUED) {
+                return new ServiceResponse($errors, ["generation" => $generation]);
+            }
+
+            $generation->update([
+                "status" => Status::PROCESSING
+            ]);
+
+
+
+            $data["generation"] = $generation->fresh();
+        } catch (Exception $error) {
+            Log::error("Failed to handle processing webhook.Error:" . $error);
+            $errors[] = "Failed to handle processing webhook";
+        }
+
+        return new ServiceResponse($errors, $data);
+    }
+
+    public static function handleFailedWebhook(Generation $generation, array $payload): ServiceResponse
+    {
+        $errors = null;
+        $data = [];
+
+        try {
+
+            if (!in_array($generation->status, [Status::QUEUED, Status::PROCESSING])) {
+                return new ServiceResponse($errors, ["generation" => $generation]);
+            }
+
+            $availableBalance = BalanceRepository::getClientBalanceOrFail($generation->user, Type::AVAILABLE);
+            $reservationBalance = BalanceRepository::getClientBalanceOrFail($generation->user, Type::RESERVATION);
+
+            DB::beginTransaction();
+
+            $generation->update([
+                "status" => Status::FAILED,
+                "error" => $payload["data"]["object"]["error"]
+            ]);
+
+            BalanceService::storeTxAndUpdateBalances($generation, $generation->estimateBreakdown->total, TransactionType::REFUND, $reservationBalance, $availableBalance, $generation->user)->returnOrFail();
+
+            DB::commit();
+            $data["generation"] = $generation->fresh();
+        } catch (Exception $error) {
+            DB::rollBack();
+            Log::error("Failed to handle failed webhook.Error:" . $error);
+            $errors[] = "Failed to handle failed webhook";
+        }
+
+        return new ServiceResponse($errors, $data);
+    }
+
+    public static function handleSucceededdWebhook(Generation $generation, array $payload): ServiceResponse
+    {
+        $errors = null;
+        $data = [];
+
+        try {
+
+            if (!in_array($generation->status, [Status::QUEUED, Status::PROCESSING])) {
+                return new ServiceResponse($errors, ["generation" => $generation]);
+            }
+
+            $tokensBreakedown = new TokenBreakdownDto(
+                $payload["data"]["object"]["usage"]["input_text_tokens"],
+                $payload["data"]["object"]["usage"]["input_image_tokens"],
+                $payload["data"]["object"]["usage"]["output_tokens"],
+                $payload["data"]["object"]["usage"]["reasoning_tokens"]
+            );
+
+            $tokenRates = new TokenRatesDto(
+                $payload["data"]["object"]["rates"]["input_text_tokens"],
+                $payload["data"]["object"]["rates"]["input_image_tokens"],
+                $payload["data"]["object"]["rates"]["output_tokens"],
+                $payload["data"]["object"]["rates"]["reasoning_tokens"]
+            );
+
+            $costsBreakdown = self::calculateTokensCost($tokensBreakedown, $tokenRates)->returnOrFail()->data["costs"];
+
+            $availableBalance = BalanceRepository::getClientBalanceOrFail($generation->user, Type::AVAILABLE);
+            $reservationBalance = BalanceRepository::getClientBalanceOrFail($generation->user, Type::RESERVATION);
+            $platformBalance = BalanceRepository::getPlatfromBalanceOrFail();
+
+
+
+            $markupAmount = bcdiv(bcmul($costsBreakdown->providerCost, $generation->markup_percentage), 100);
+            $calculatedTotal = bcadd($costsBreakdown->providerCost, $markupAmount);
+            $reservedAmount = $generation->estimateBreakdown->total;
+
+            $captureAmount = $calculatedTotal > $reservedAmount
+                                ? $reservedAmount
+                                : $calculatedTotal;
+            $refundAmount = bcsub($reservedAmount, $captureAmount);
+            $costsBreakdown = ActualCostBreakdownDto::fromCosts($costsBreakdown, $captureAmount);
+
+            DB::beginTransaction();
+
+            $generation->update([
+                "status" => Status::SUCCEEDED,
+                "image_url" => $payload["data"]["object"]["image_url"],
+                "image_url_expires_at" => Carbon::parse($payload["data"]["object"]["image_url_expires_at"]),
+                "completed_at" => Carbon::parse($payload["data"]["object"]["completed_at"])
+            ]);
+
+            GenerationBreakdown::create([
+                "generation_id" => $generation->id,
+                "type" => GenerationBreakdownType::ACTUAL,
+                "prompt_tokens" => $tokensBreakedown->promptTokens,
+                "prompt_rate" => $tokenRates->inputTextTokens,
+                "prompt_cost" => $costsBreakdown->promptCost,
+                "images_tokens" => $tokensBreakedown->imagesTokens,
+                "images_rate" => $tokenRates->inputImageTokens,
+                "images_cost" => $costsBreakdown->imagesCost,
+                "output_tokens" => $tokensBreakedown->outputTokens,
+                "output_rate" => $tokenRates->outputTokens,
+                "output_cost" => $costsBreakdown->outputCost,
+                "reasoning_tokens" => $tokensBreakedown->reasoningTokens,
+                "reasoning_rate" => $tokenRates->reasoningTokens,
+                "reasoning_cost" => $costsBreakdown->reasoningCost,
+                "tokens" => $tokensBreakedown->totalTokens,
+                "provider_cost" => $costsBreakdown->providerCost,
+                "profit" => $costsBreakdown->profit,
+                "total" => $costsBreakdown->total,
+            ]);
+
+            if($refundAmount > 0){
+                BalanceService::storeTxAndUpdateBalances($generation, $refundAmount, TransactionType::REFUND, $reservationBalance, $availableBalance, $generation->user)->returnOrFail();
+            }
+
+            BalanceService::storeTxAndUpdateBalances($generation, $captureAmount, TransactionType::CAPTURE, $reservationBalance, $platformBalance, $generation->user)->returnOrFail();
+            BalanceService::storeTxAndUpdateBalances($generation, $costsBreakdown->providerCost, TransactionType::PROVIDER_PAYMENT, $platformBalance, null)->returnOrFail();
+
+
+            DB::commit();
+            $data["generation"] = $generation->fresh();
+        } catch (Exception $error) {
+            DB::rollBack();
+            Log::error("Failed to handle succeededd webhook.Error:" . $error);
+            $errors[] = "Failed to handle succeededd webhook";
         }
 
         return new ServiceResponse($errors, $data);

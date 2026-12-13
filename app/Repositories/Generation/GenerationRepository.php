@@ -13,4 +13,9 @@ class GenerationRepository
             ->unresolved()
             ->count();
     }
+
+    public static function getGenerationByProiderReferenceOrFail(string $reference): Generation
+    {
+        return Generation::where("provider_reference", $reference)->firstOrFail();
+    }
 }
