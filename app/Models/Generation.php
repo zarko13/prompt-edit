@@ -18,6 +18,8 @@ class Generation extends Model
 {
     use SoftDeletes;
 
+    protected $appends = ["tokens", "total"];
+
     protected $fillable = [
         "user_id",
         "reference",
@@ -74,6 +76,43 @@ class Generation extends Model
         );
     }
 
+    protected function tokens(): Attribute
+    {
+        return new Attribute(
+            get: fn (): int => (int) ($this->breakdownForDisplay()?->tokens ?? 0)
+        );
+    }
+
+    protected function total(): Attribute
+    {
+        return new Attribute(
+            get: fn (): string => (string) ($this->breakdownForDisplay()?->total ?? 0)
+        );
+    }
+
+    protected function providerCost(): Attribute
+    {
+        return new Attribute(
+            get: fn (): string => (string) ($this->breakdownForDisplay()?->provider_cost ?? 0)
+        );
+    }
+
+    protected function profit(): Attribute
+    {
+        return new Attribute(
+            get: fn (): string => (string) ($this->breakdownForDisplay()?->profit ?? 0)
+        );
+    }
+
+    private function breakdownForDisplay(): ?GenerationBreakdown
+    {
+        return match ($this->status) {
+            Status::QUEUED, Status::PROCESSING => $this->estimateBreakdown,
+            Status::SUCCEEDED => $this->actualBreakdown,
+            default => null
+        };
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -96,7 +135,7 @@ class Generation extends Model
 
     public function actualBreakdown(): HasOne
     {
-        return $this->hasOne(GenerationBreakdown::class)->estimateType();
+        return $this->hasOne(GenerationBreakdown::class)->actualType();
     }
 
     public function scopeUnresolved(Builder $query): Builder
