@@ -12,6 +12,10 @@ class Balance extends Model
 {
     use SoftDeletes;
 
+    protected $appends = [
+        "display_type"
+    ];
+
     protected $fillable = [
         "user_id",
         "balance",

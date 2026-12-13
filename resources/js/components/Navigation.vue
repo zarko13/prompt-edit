@@ -3,7 +3,7 @@
         <header class="flex items-center justify-between gap-4 border-b border-line bg-white px-5 py-4 lg:hidden">
             <Link href="/" class="flex items-center gap-2 text-lg font-bold tracking-tight" aria-label="PromptEdit home">
                 <span class="flex size-8 items-center justify-center rounded-lg bg-ink text-accent" aria-hidden="true">✳</span>
-                PromptEdit<span class="-ml-2 text-accent-dark">.</span>
+                PromptEdit<span class="-ml-2 text-accent-dark"></span>
             </Link>
 
             <button type="button" class="button-secondary p-2.5" :aria-expanded="menuOpen" aria-controls="dashboard-navigation" :aria-label="menuOpen ? 'Close navigation' : 'Open navigation'" @click="menuOpen = !menuOpen">
@@ -74,7 +74,6 @@
 import { Link } from "@inertiajs/vue3";
 import { Images, LayoutDashboard, LogOut, Menu, UserRound, Users, Wallet, X } from "@lucide/vue";
 import AuthService from "@/Service/AuthService";
-import Toast from "@/Helpers/Toast";
 import Redirect from "@/Helpers/Redirect";
 
 export default {
@@ -109,7 +108,7 @@ export default {
             if(response.errors){
                 return;
             }
-            
+
             Redirect.to("/");
         }
     }

@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Client\BalanceController;
+use App\Http\Controllers\Client\GenerationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
@@ -17,3 +19,9 @@ Route::post("async/logout", [AuthController::class, "asyncLogout"]);
 
 
 Route::get("dashboard", [DashboardController::class, "index"]);
+
+
+Route::get("async/balances", [BalanceController::class, "asyncBalances"]);
+
+Route::get("async/generation-dashboard-stats", [GenerationController::class, "asyncDashboardStats"]);
+Route::get("async/recent-generations", [GenerationController::class, "asyncRecentGenerations"]);

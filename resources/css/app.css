@@ -64,6 +64,22 @@
     .sidebar-link-active {
         @apply bg-accent/25 font-semibold text-accent-dark hover:bg-accent/35 hover:text-accent-dark;
     }
+
+    .status-queued {
+        @apply bg-canvas text-muted;
+    }
+
+    .status-processing {
+        @apply bg-amber-50 text-amber-800;
+    }
+
+    .status-failed {
+        @apply bg-red-50 text-red-700;
+    }
+
+    .status-succeeded {
+        @apply bg-accent/20 text-accent-dark;
+    }
 }
 
 .home-hero {

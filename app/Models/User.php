@@ -57,4 +57,8 @@ class User extends Authenticatable
     public function credits(): HasMany {
         return $this->hasMany(Credit::class);
     }
+
+    public function generations(): HasMany {
+        return $this->hasMany(Generation::class);
+    }
 }

@@ -18,7 +18,15 @@ class Generation extends Model
 {
     use SoftDeletes;
 
-    protected $appends = ["tokens", "total"];
+    protected $appends = [
+        "tokens",
+        "total",
+        "display_status",
+        "display_size",
+        "display_quality",
+        "has_image",
+        "status_class"
+    ];
 
     protected $fillable = [
         "user_id",
@@ -66,6 +74,13 @@ class Generation extends Model
     {
         return new Attribute(
             get: fn () => $this->status->label()
+        );
+    }
+
+    protected function statusClass(): Attribute
+    {
+        return new Attribute(
+            get: fn () => $this->status->badgeClass()
         );
     }
 

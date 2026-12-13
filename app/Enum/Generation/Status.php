@@ -19,6 +19,24 @@ enum Status: int
         };
     }
 
+    public function badgeClass(): string
+    {
+        return match ($this) {
+            self::QUEUED => "status-queued",
+            self::PROCESSING => "status-processing",
+            self::FAILED => "status-failed",
+            self::SUCCEEDED => "status-succeeded"
+        };
+    }
+
+    public function dateColumn(): string
+    {
+        return match ($this) {
+            self::SUCCEEDED => "completed_at",
+            self::QUEUED, self::PROCESSING, self::FAILED => "created_at"
+        };
+    }
+
     public static function options(): array
     {
         return array_map(fn(self $status) => [

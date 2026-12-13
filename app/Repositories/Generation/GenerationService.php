@@ -326,8 +326,8 @@ class GenerationService
             $reservedAmount = $generation->estimateBreakdown->total;
 
             $captureAmount = $calculatedTotal > $reservedAmount
-                                ? $reservedAmount
-                                : $calculatedTotal;
+                ? $reservedAmount
+                : $calculatedTotal;
             $refundAmount = bcsub($reservedAmount, $captureAmount);
             $costsBreakdown = ActualCostBreakdownDto::fromCosts($costsBreakdown, $captureAmount);
 
@@ -361,7 +361,7 @@ class GenerationService
                 "total" => $costsBreakdown->total,
             ]);
 
-            if($refundAmount > 0){
+            if ($refundAmount > 0) {
                 BalanceService::storeTxAndUpdateBalances($generation, $refundAmount, TransactionType::REFUND, $reservationBalance, $availableBalance, $generation->user)->returnOrFail();
             }
 
@@ -375,6 +375,36 @@ class GenerationService
             DB::rollBack();
             Log::error("Failed to handle succeededd webhook.Error:" . $error);
             $errors[] = "Failed to handle succeededd webhook";
+        }
+
+        return new ServiceResponse($errors, $data);
+    }
+
+
+    public static function getUserDashboardStats(User $user, Carbon $fromDate, Carbon $toDate): ServiceResponse
+    {
+        $errors = null;
+        $data = [];
+
+        try {
+            $countByStatus = [];
+            foreach (Status::cases() as $status) {
+                $countByStatus[] = [
+                    "key" => $status->value,
+                    "label" => $status->label(),
+                    "count" => GenerationRepository::getUserGenerationsCountByStatusInRange($user, $status, $fromDate, $toDate)
+                ];
+            }
+
+            $total = GenerationRepository::getUserTotalInRange($user, $fromDate, $toDate);
+
+
+            $data["count_by_status"] = $countByStatus;
+            $data["total"] = $total;
+
+        } catch (Exception $error) {
+            Log::error("Failed to get user dashboard stats.Error:" . $error);
+            $errors[] = "Failed to get user dashboard stats";
         }
 
         return new ServiceResponse($errors, $data);
