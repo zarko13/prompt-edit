@@ -5,4 +5,77 @@
 
 @theme {
     --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+    --color-canvas: #f8f7f3;
+    --color-ink: #252622;
+    --color-muted: #676961;
+    --color-line: #e3e3db;
+    --color-accent: #b2ed20;
+    --color-accent-dark: #426c27;
+}
+
+@layer base {
+    body {
+        @apply bg-canvas text-ink;
+    }
+
+    a, button {
+        @apply focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark;
+    }
+
+    ::selection {
+        @apply bg-accent text-ink;
+    }
+}
+
+@layer components {
+    .button-primary, .button-secondary, .button-dark {
+        @apply inline-flex items-center justify-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors;
+    }
+
+    .button-primary {
+        @apply border border-black/10 bg-accent text-ink shadow-sm hover:bg-[#a4de13];
+    }
+
+    .button-secondary {
+        @apply border border-line bg-white text-ink shadow-sm hover:bg-canvas;
+    }
+
+    .button-dark {
+        @apply bg-ink text-white hover:bg-[#3d3e37];
+    }
+
+    .eyebrow {
+        @apply text-xs font-semibold tracking-[0.16em] text-muted uppercase;
+    }
+}
+
+.home-hero {
+    background: radial-gradient(ellipse at center, transparent 35%, var(--color-canvas) 85%);
+}
+
+.hero-images {
+    mask-image: radial-gradient(ellipse at center, transparent 32%, black 100%);
+    opacity: 0.32;
+}
+
+.hero-image {
+    position: absolute;
+    width: clamp(180px, 23vw, 340px);
+    height: 270px;
+    border-radius: 24px;
+    object-fit: cover;
+}
+
+.hero-image-one { top: 30px; left: -70px; transform: rotate(-12deg); }
+.hero-image-two { top: 15px; right: -60px; transform: rotate(12deg); }
+.hero-image-three { bottom: -60px; left: 0; transform: rotate(9deg); }
+.hero-image-four { bottom: -70px; right: -10px; transform: rotate(-9deg); }
+
+.hero-highlight {
+    color: var(--color-accent-dark);
+}
+
+@media (width < 640px) {
+    .hero-images { opacity: 0.18; }
+    .hero-image { height: 210px; }
 }
