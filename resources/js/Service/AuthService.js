@@ -13,4 +13,11 @@ export default class AuthService {
             password
         });
     }
+
+    static login(email, password){
+        return Http.post("/async/login", {
+            email,
+            password
+        });
+    }
 }

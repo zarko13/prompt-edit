@@ -10,5 +10,8 @@ Route::get("/", [HomeController::class, "index"]);
 Route::get("register", [AuthController::class, "register"]);
 Route::post("async/register", [AuthController::class, "asyncRegister"]);
 
+Route::get("login", [AuthController::class, "login"])->name("login");
+Route::post("async/login", [AuthController::class, "asyncLogin"]);
+
 
 Route::get("dashboard", [DashboardController::class, "index"]);

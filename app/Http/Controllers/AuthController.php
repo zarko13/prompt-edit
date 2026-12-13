@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Repositories\User\UserService;
 use Illuminate\Http\JsonResponse;
@@ -24,8 +25,19 @@ class AuthController extends Controller implements HasMiddleware
         return Inertia::render("Guest/Register");
     }
 
+    public function login(): Response
+    {
+        return Inertia::render("Guest/Login");
+    }
+
     public function asyncRegister(RegisterRequest $request): JsonResponse
     {
         return UserService::register($request->input("name"), $request->input("email"), $request->input("password"))->toAsyncResponse();
+    }
+
+
+    public function asyncLogin(LoginRequest $request): JsonResponse
+    {
+        return UserService::login($request->input("email"), $request->input("password"))->toAsyncResponse();
     }
 }
