@@ -20,4 +20,8 @@ export default class AuthService {
             password
         });
     }
+
+    static logout(){
+        return Http.post("/async/logout");
+    }
 }

@@ -13,5 +13,7 @@ Route::post("async/register", [AuthController::class, "asyncRegister"]);
 Route::get("login", [AuthController::class, "login"])->name("login");
 Route::post("async/login", [AuthController::class, "asyncLogin"]);
 
+Route::post("async/logout", [AuthController::class, "asyncLogout"]);
+
 
 Route::get("dashboard", [DashboardController::class, "index"]);
