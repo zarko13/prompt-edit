@@ -115,6 +115,14 @@ export default {
         };
     },
 
+    mounted: function(){
+        const params = new URLSearchParams(this.$page.url.split("?")[1]);
+
+        if(params.get("create") === "1"){
+            this.$refs.createGenerationModal.open();
+        }
+    },
+
     watch: {
         "$page.url": function(url){
             const params = new URLSearchParams(url.split("?")[1]);

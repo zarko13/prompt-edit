@@ -21,7 +21,10 @@ export default {
 
     computed: {
         isActive: function(){
-            return this.$page.url.split(/[?#]/)[0] === this.href.split(/[?#]/)[0];
+            const path = this.$page.url.split(/[?#]/)[0];
+            const href = this.href.split(/[?#]/)[0];
+
+            return path === href || path.startsWith(href + "/");
         }
     }
 };
