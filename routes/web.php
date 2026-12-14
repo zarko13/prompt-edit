@@ -35,6 +35,6 @@ Route::get("credits", [CreditController::class, "index"]);
 Route::post("async/credit-balance", [CreditController::class, "asyncCreditBalance"]);
 
 Route::prefix("admin")->group(function () {
-    Route::get('users', [UserController::class, "index"]);
-    Route::get('users/{id}', [UserController::class, "show"]);
+    Route::get("users", [UserController::class, "index"]);
+    Route::get("users/{id}", [UserController::class, "show"]);
 });

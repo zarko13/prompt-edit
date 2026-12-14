@@ -27,10 +27,10 @@
                 </SidebarLink>
 
                 <template v-if="user.is_admin">
-                    <button type="button" disabled class="sidebar-link">
+                    <SidebarLink href="/admin/users" @click="menuOpen = false">
                         <Users class="size-5" aria-hidden="true" />
                         Users
-                    </button>
+                    </SidebarLink>
                     <button type="button" disabled class="sidebar-link">
                         <Images class="size-5" aria-hidden="true" />
                         Generations

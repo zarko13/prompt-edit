@@ -21,6 +21,21 @@ class UserController extends BaseAdminController
         }
 
 
-        //return Inertia::render("Auth/Credits", ["credits" => $credits->paginate(10)->withQueryString()]);
+        return Inertia::render("Auth/Admin/Users", ["users" => $users->paginate(10)->withQueryString()]);
+    }
+
+
+    public function show(int $id): Response
+    {
+        $user = User::where("type", Type::CLIENT)->findOrFail($id);
+
+
+
+        return Inertia::render("Auth/Admin/User", [
+            "user" => $user,
+            "balances" => $user->balances,
+            "credits" => fn () => $user->credits()->latest()->paginate(10, ['*'], 'credits_page')->withQueryString(),
+            "generations" => fn () => $user->generations()->latest()->paginate(10, ['*'], 'generations_page')->withQueryString(),
+        ]);
     }
 }
