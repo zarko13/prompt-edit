@@ -80,6 +80,16 @@
     .status-succeeded {
         @apply bg-accent/20 text-accent-dark;
     }
+
+    .funds-modal {
+        @apply m-auto rounded-2xl border border-line bg-white p-6 text-ink shadow-xl;
+        width: min(28rem, calc(100% - 2rem));
+        max-height: calc(100% - 2rem);
+    }
+
+    .funds-modal::backdrop {
+        @apply bg-black/40;
+    }
 }
 
 .home-hero {

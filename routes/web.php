@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Client\BalanceController;
+use App\Http\Controllers\Client\CreditController;
 use App\Http\Controllers\Client\GenerationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
@@ -20,8 +21,10 @@ Route::post("async/logout", [AuthController::class, "asyncLogout"]);
 
 Route::get("dashboard", [DashboardController::class, "index"]);
 
-
 Route::get("async/balances", [BalanceController::class, "asyncBalances"]);
 
 Route::get("async/generation-dashboard-stats", [GenerationController::class, "asyncDashboardStats"]);
 Route::get("async/recent-generations", [GenerationController::class, "asyncRecentGenerations"]);
+
+Route::get("credits", [CreditController::class, "index"]);
+Route::post("async/credit-balance", [CreditController::class, "asyncCreditBalance"]);

@@ -1,11 +1,13 @@
 <?php
 
-namespace App\Repositories\Balance;
+namespace App\Repositories\Credit;
 
 use App\Enum\Balance\Type;
 use App\Enum\Transaction\Type as TransactionType;
 use App\Models\Credit;
 use App\Models\User;
+use App\Repositories\Balance\BalanceRepository;
+use App\Repositories\Balance\BalanceService;
 use App\Repositories\ServiceResponse;
 use Exception;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +36,7 @@ class CreditService
                 "amount" => $amount
             ]);
 
-            BalanceService::storeTxAndUpdateBalances($credit, $amount, TransactionType::CREDIT, null, $balance, $user);
+            BalanceService::storeTxAndUpdateBalances($credit, $amount, TransactionType::CREDIT, null, $balance, $user)->returnOrFail();
 
             DB::commit();
 

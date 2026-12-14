@@ -1,7 +1,7 @@
 import { router } from "@inertiajs/vue3";
 
 export default class Redirect {
-    static to(url){
-        router.visit(url);
+    static to(url, options = {}){
+        router.visit(url, options);
     }
 }

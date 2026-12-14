@@ -1,5 +1,6 @@
 <template>
     <div>
+        <AddFundsModal ref="addFundsModal" />
         <div class="grid gap-8">
             <section class="grid gap-5 sm:grid-cols-2" aria-label="Your balances">
                 <div v-for="balance in balances" :key="balance.id" class="rounded-2xl border border-line bg-white p-6">
@@ -10,7 +11,7 @@
                     <p class="mt-5 text-4xl font-semibold tracking-tight break-all tabular-nums">${{ balance.balance }}</p>
                 </div>
 
-                <button type="button" disabled class="button-secondary sm:col-span-2 disabled:cursor-not-allowed disabled:opacity-50">
+                <button type="button" class="button-secondary sm:col-span-2" @click="$refs.addFundsModal.open()">
                     <Plus class="size-4" aria-hidden="true" />
                     Add funds
                 </button>
@@ -110,6 +111,7 @@
 
 <script>
 import { ArrowUpRight, CalendarDays, Image as ImageIcon, Plus, Wallet } from "@lucide/vue";
+import AddFundsModal from "@/components/Client/AddFundsModal.vue";
 import BalanceService from "@/Service/BalanceService";
 import GenerationService from "@/Service/GenerationService";
 import DateHelper from "@/Helpers/DateHelper";
@@ -117,6 +119,7 @@ import Str from "@/Helpers/Str";
 
 export default {
     components: {
+        AddFundsModal,
         ArrowUpRight,
         CalendarDays,
         ImageIcon,

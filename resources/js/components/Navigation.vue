@@ -21,10 +21,10 @@
             <p class="eyebrow px-3 lg:mt-12">Your workspace</p>
 
             <nav class="mt-4 flex flex-col gap-2" aria-label="Dashboard navigation">
-                <Link href="/dashboard" class="sidebar-link sidebar-link-active" aria-current="page" @click="menuOpen = false">
+                <SidebarLink href="/dashboard" @click="menuOpen = false">
                     <LayoutDashboard class="size-5" aria-hidden="true" />
                     Dashboard
-                </Link>
+                </SidebarLink>
 
                 <template v-if="user.is_admin">
                     <button type="button" disabled class="sidebar-link">
@@ -40,12 +40,12 @@
                 <template v-else>
                     <button type="button" disabled class="sidebar-link">
                         <Images class="size-5" aria-hidden="true" />
-                        My generations
+                        Generations
                     </button>
-                    <button type="button" disabled class="sidebar-link">
+                    <SidebarLink href="/credits" @click="menuOpen = false">
                         <Wallet class="size-5" aria-hidden="true" />
-                        Balance
-                    </button>
+                        Credits
+                    </SidebarLink>
                 </template>
             </nav>
 
@@ -73,11 +73,13 @@
 <script>
 import { Link } from "@inertiajs/vue3";
 import { Images, LayoutDashboard, LogOut, Menu, UserRound, Users, Wallet, X } from "@lucide/vue";
+import SidebarLink from "@/components/SidebarLink.vue";
 import AuthService from "@/Service/AuthService";
 import Redirect from "@/Helpers/Redirect";
 
 export default {
     components: {
+        SidebarLink,
         Link,
         Images,
         LayoutDashboard,
