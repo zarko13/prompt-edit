@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Client\BalanceController;
 use App\Http\Controllers\Client\CreditController;
@@ -32,3 +33,8 @@ Route::post("async/create-generation", [GenerationController::class, "asyncCreat
 
 Route::get("credits", [CreditController::class, "index"]);
 Route::post("async/credit-balance", [CreditController::class, "asyncCreditBalance"]);
+
+Route::prefix("admin")->group(function () {
+    Route::get('users', [UserController::class, "index"]);
+    Route::get('users/{id}', [UserController::class, "show"]);
+});

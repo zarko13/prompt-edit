@@ -23,7 +23,7 @@ class CreditController extends BaseClientController
         if($request->filled("to_date")){
             $credits->where("created_at", "<=", Carbon::parse($request->input("to_date"))->endOfDay());
         }
-        return Inertia::render("Auth/Credits", ["credits" => $credits->paginate(10)->withQueryString()]);
+        return Inertia::render("Auth/Client/Credits", ["credits" => $credits->paginate(10)->withQueryString()]);
     }
 
     public function asyncCreditBalance(CreditBalanceRequest $request): JsonResponse

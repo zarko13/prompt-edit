@@ -43,7 +43,7 @@ class GenerationController extends BaseClientController
             $genrations->where("size", $request->input("size"));
         }
 
-        return Inertia::render("Auth/Generations", [
+        return Inertia::render("Auth/Client/Generations", [
             "sizes" => Size::options(),
             "qualities" => Quality::options(),
             "statuses" => Status::options(),
@@ -56,7 +56,7 @@ class GenerationController extends BaseClientController
     public function show(int $id): Response
     {
 
-        return Inertia::render("Auth/Generation", [
+        return Inertia::render("Auth/Client/Generation", [
             "generation" => $this->user->generations()->findOrFail($id)
         ]);
     }
