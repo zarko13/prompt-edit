@@ -43,7 +43,7 @@
             </div>
 
             <div v-if="generations.data.length" class="grid gap-6 border-t border-line p-6 sm:grid-cols-2 xl:grid-cols-3">
-                <article v-for="generation in generations.data" :key="generation.id" class="min-w-0 overflow-hidden rounded-2xl border border-line">
+                <Link v-for="generation in generations.data" :key="generation.id" :href="'/generations/' + generation.id" class="block min-w-0 overflow-hidden rounded-2xl border border-line transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
                     <div class="flex aspect-square items-center justify-center bg-canvas">
                         <img v-if="generation.has_image" :src="generation.image_url" :alt="limit(generation.prompt)" loading="lazy" class="size-full object-contain" />
                         <ImageIcon v-else class="size-10 text-muted" aria-hidden="true" />
@@ -60,7 +60,7 @@
                             <p class="text-sm font-medium break-all tabular-nums">${{ generation.total }}</p>
                         </div>
                     </div>
-                </article>
+                </Link>
             </div>
             <p v-else class="border-t border-line px-6 py-12 text-center text-muted">No generations to display.</p>
 

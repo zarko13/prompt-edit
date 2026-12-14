@@ -53,6 +53,14 @@ class GenerationController extends BaseClientController
         ]);
     }
 
+    public function show(int $id): Response
+    {
+
+        return Inertia::render("Auth/Generation", [
+            "generation" => $this->user->generations()->findOrFail($id)
+        ]);
+    }
+
     public function asyncDashboardStats(UserGenerationDashboardStatsRequest $request): JsonResponse
     {
         $fromDate = Carbon::parse($request->input("from_date"))->startOfDay();

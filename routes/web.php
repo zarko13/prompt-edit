@@ -24,6 +24,7 @@ Route::get("dashboard", [DashboardController::class, "index"]);
 Route::get("async/balances", [BalanceController::class, "asyncBalances"]);
 
 Route::get("generations", [GenerationController::class, "index"]);
+Route::get("generations/{id}", [GenerationController::class, "show"]);
 Route::get("async/generation-dashboard-stats", [GenerationController::class, "asyncDashboardStats"]);
 Route::get("async/recent-generations", [GenerationController::class, "asyncRecentGenerations"]);
 Route::post("async/estimate-generation", [GenerationController::class, "asyncEstimateGenration"]);
