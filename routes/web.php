@@ -23,8 +23,11 @@ Route::get("dashboard", [DashboardController::class, "index"]);
 
 Route::get("async/balances", [BalanceController::class, "asyncBalances"]);
 
+Route::get("generations", [GenerationController::class, "index"]);
 Route::get("async/generation-dashboard-stats", [GenerationController::class, "asyncDashboardStats"]);
 Route::get("async/recent-generations", [GenerationController::class, "asyncRecentGenerations"]);
+Route::post("async/estimate-generation", [GenerationController::class, "asyncEstimateGenration"]);
+Route::post("async/create-generation", [GenerationController::class, "asyncCreateGenration"]);
 
 Route::get("credits", [CreditController::class, "index"]);
 Route::post("async/credit-balance", [CreditController::class, "asyncCreditBalance"]);

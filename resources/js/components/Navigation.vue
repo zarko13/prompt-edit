@@ -38,10 +38,10 @@
                 </template>
 
                 <template v-else>
-                    <button type="button" disabled class="sidebar-link">
+                    <SidebarLink href="/generations" @click="menuOpen = false">
                         <Images class="size-5" aria-hidden="true" />
                         Generations
-                    </button>
+                    </SidebarLink>
                     <SidebarLink href="/credits" @click="menuOpen = false">
                         <Wallet class="size-5" aria-hidden="true" />
                         Credits

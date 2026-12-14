@@ -1,6 +1,24 @@
 import Http from "@/Helpers/Http";
 
 export default class GenerationService {
+    static estimateGeneration(prompt, size, quality, referenceImages){
+        return Http.post("/async/estimate-generation", {
+            prompt,
+            size,
+            quality,
+            reference_images: referenceImages
+        });
+    }
+
+    static createGeneration(prompt, size, quality, referenceImages){
+        return Http.post("/async/create-generation", {
+            prompt,
+            size,
+            quality,
+            reference_images: referenceImages
+        });
+    }
+
     static getRecentGenerations(){
         return Http.get("/async/recent-generations");
     }

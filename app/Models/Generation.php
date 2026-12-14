@@ -53,6 +53,7 @@ class Generation extends Model
             "image_url_expires_at" => "datetime",
             "completed_at" => "datetime",
             "error" => "array",
+            "reference_images" => "array"
         ];
     }
 

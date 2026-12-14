@@ -57,7 +57,7 @@ class PixelForgeClient
     public static function createGeneration(Generation $generation): array
     {
         $client = self::getClient();
-        $response = $client->withHeaders(["Idempotency-Key" => $generation->reference])
+        $response = $client->withHeaders(["Idempotency-Key" => $generation->reference->toString()])
             ->post("generations", [
                 "prompt" => $generation->prompt,
                 "size" => $generation->size->value,

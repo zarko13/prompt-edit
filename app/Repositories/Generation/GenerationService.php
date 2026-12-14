@@ -215,7 +215,9 @@ class GenerationService
             ]);
 
             BalanceService::storeTxAndUpdateBalances($generation, $estimate->costs->total, TransactionType::RESERVATION, $availableBalance, $reservationBalance, $user)->returnOrFail();
-            PixelForgeService::createGeneration($generation)->returnOrFail();
+            $providerReference = PixelForgeService::createGeneration($generation)->returnOrFail()->data["reference"];
+            $generation->update(["provider_reference" => $providerReference]);
+
 
             DB::commit();
             $data["generation"] = $generation;
