@@ -40,7 +40,7 @@ class GenerationService
 
         try {
 
-            $numberOfChars = grapheme_strlen($prompt);
+            $numberOfChars = mb_strlen($prompt, 'UTF-8');
             $promptTokens = bcceil(bcdiv($numberOfChars, $tokenConfig->charactersPerTextToken));
             $variance = bcceil(bcmul($promptTokens, $tokenConfig->textTokenVariance));
             $promptTokens = bcadd($promptTokens, $variance);
@@ -111,7 +111,7 @@ class GenerationService
                 return new ServiceResponse(['Maximum '.Number::MAX_REFERENCE_IMAGES.' reference images are allowed'], $data);
             }
 
-            if (grapheme_strlen($prompt) > Number::MAX_CHARS) {
+            if (mb_strlen($prompt, 'UTF-8') > Number::MAX_CHARS) {
                 return new ServiceResponse(['Maximum '.Number::MAX_CHARS.' chars is allowed'], $data);
             }
 
