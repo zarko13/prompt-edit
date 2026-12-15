@@ -1,7 +1,6 @@
 <?php
 
-namespace App\Dto\Generation;
-
+namespace App\DTO\Generation;
 
 use App\DTO\PixelForge\PricesDto;
 use Spatie\LaravelData\Attributes\Hidden;

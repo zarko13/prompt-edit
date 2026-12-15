@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Dto\Generation;
+namespace App\DTO\Generation;
 
 use App\Constants\Number;
 use Spatie\LaravelData\Attributes\Computed;

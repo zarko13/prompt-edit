@@ -3,11 +3,11 @@
 namespace App\Repositories\Generation;
 
 use App\Constants\Number;
-use App\Dto\Generation\ActualCostBreakdownDto;
-use App\Dto\Generation\CostBreakdownDto;
-use App\Dto\Generation\EstimatedCostBreakdownDto;
-use App\Dto\Generation\GenerationEstimateDto;
-use App\Dto\Generation\TokenBreakdownDto;
+use App\DTO\Generation\ActualCostBreakdownDto;
+use App\DTO\Generation\CostBreakdownDto;
+use App\DTO\Generation\EstimatedCostBreakdownDto;
+use App\DTO\Generation\GenerationEstimateDto;
+use App\DTO\Generation\TokenBreakdownDto;
 use App\DTO\PixelForge\TokenConfigDto;
 use App\DTO\PixelForge\TokenRatesDto;
 use App\Enum\Balance\Type;
@@ -49,10 +49,10 @@ class GenerationService
             $outputTokens = $tokenConfig->output->forQuality($quality)->forSize($size);
             $reasoningTokens = $tokenConfig->reasoning->forQuality($quality)->max;
 
-            $data["tokens"] = new TokenBreakdownDto($promptTokens, $imagesTokens, $outputTokens, $reasoningTokens);
+            $data['tokens'] = new TokenBreakdownDto($promptTokens, $imagesTokens, $outputTokens, $reasoningTokens);
         } catch (Exception $error) {
-            Log::error("Failed to calculate tokens.Error:" . $error);
-            $errors[] = "Failed to calculate tokens";
+            Log::error('Failed to calculate tokens.Error:'.$error);
+            $errors[] = 'Failed to calculate tokens';
         }
 
         return new ServiceResponse($errors, $data);
@@ -70,10 +70,10 @@ class GenerationService
             $outputCost = bcdiv(bcmul($tokens->outputTokens, $rates->outputTokens), Number::TOKENS_UNIT);
             $reasoningCost = bcdiv(bcmul($tokens->reasoningTokens, $rates->reasoningTokens), Number::TOKENS_UNIT);
 
-            $data["costs"] = new CostBreakdownDto($promptCost, $imagesCost, $outputCost, $reasoningCost);
+            $data['costs'] = new CostBreakdownDto($promptCost, $imagesCost, $outputCost, $reasoningCost);
         } catch (Exception $error) {
-            Log::error("Failed to calculate tokens cost.Error:" . $error);
-            $errors[] = "Failed to calculate tokens cost";
+            Log::error('Failed to calculate tokens cost.Error:'.$error);
+            $errors[] = 'Failed to calculate tokens cost';
         }
 
         return new ServiceResponse($errors, $data);
@@ -85,16 +85,16 @@ class GenerationService
         $data = [];
 
         try {
-            $prices = PixelForgeService::getPrices()->returnOrFail()->data["prices"];
+            $prices = PixelForgeService::getPrices()->returnOrFail()->data['prices'];
 
-            $tokenBrakedown = self::calculateTokens($prompt, $size, $quality, $referenceImages, $prices->tokens)->returnOrFail()->data["tokens"];
-            $costBrakedown = self::calculateTokensCost($tokenBrakedown, $prices->rates)->returnOrFail()->data["costs"];
+            $tokenBrakedown = self::calculateTokens($prompt, $size, $quality, $referenceImages, $prices->tokens)->returnOrFail()->data['tokens'];
+            $costBrakedown = self::calculateTokensCost($tokenBrakedown, $prices->rates)->returnOrFail()->data['costs'];
             $estimatedCosts = EstimatedCostBreakdownDto::fromCosts($costBrakedown);
 
-            $data["estimate"] = new GenerationEstimateDto($tokenBrakedown, $estimatedCosts, $prices);
+            $data['estimate'] = new GenerationEstimateDto($tokenBrakedown, $estimatedCosts, $prices);
         } catch (Exception $error) {
-            Log::error("Failed to estiamte genration.Error:" . $error);
-            $errors[] = "Failed to estiamte genration";
+            Log::error('Failed to estiamte genration.Error:'.$error);
+            $errors[] = 'Failed to estiamte genration';
         }
 
         return new ServiceResponse($errors, $data);
@@ -108,79 +108,78 @@ class GenerationService
         try {
 
             if (count($referenceImages) > Number::MAX_REFERENCE_IMAGES) {
-                return new ServiceResponse(["Maximum " . Number::MAX_REFERENCE_IMAGES . " reference images are allowed"], $data);
+                return new ServiceResponse(['Maximum '.Number::MAX_REFERENCE_IMAGES.' reference images are allowed'], $data);
             }
 
             if (grapheme_strlen($prompt) > Number::MAX_CHARS) {
-                return new ServiceResponse(["Maximum " . Number::MAX_CHARS . " chars is allowed"], $data);
+                return new ServiceResponse(['Maximum '.Number::MAX_CHARS.' chars is allowed'], $data);
             }
 
             $unresolvedGenrationsCount = GenerationRepository::getUserUnresolvedGenrationsCount($user);
             if ($unresolvedGenrationsCount) {
-                return new ServiceResponse(["Please wait for your current generations to finish before starting a new one"], $data);
+                return new ServiceResponse(['Please wait for your current generations to finish before starting a new one'], $data);
             }
 
             $availableBalance = BalanceRepository::getClientBalanceOrFail($user, Type::AVAILABLE);
             $reservationBalance = BalanceRepository::getClientBalanceOrFail($user, Type::RESERVATION);
 
-            $estimate = self::estimateGenration($prompt, $size, $quality, $referenceImages)->returnOrFail()->data["estimate"];
+            $estimate = self::estimateGenration($prompt, $size, $quality, $referenceImages)->returnOrFail()->data['estimate'];
 
             if ($estimate->costs->total > $availableBalance->balance) {
-                return new ServiceResponse(["Insufficient balance"], $data);
+                return new ServiceResponse(['Insufficient balance'], $data);
             }
 
             DB::beginTransaction();
 
             $generation = Generation::create([
-                "user_id" => $user->id,
-                "reference" => Str::uuid(),
-                "prompt" => $prompt,
-                "size" => $size,
-                "quality" => $quality,
-                "reference_images" => $referenceImages,
-                "status" => Status::QUEUED,
-                "markup_percentage" => $estimate->costs->markupPercentage
+                'user_id' => $user->id,
+                'reference' => Str::uuid(),
+                'prompt' => $prompt,
+                'size' => $size,
+                'quality' => $quality,
+                'reference_images' => $referenceImages,
+                'status' => Status::QUEUED,
+                'markup_percentage' => $estimate->costs->markupPercentage,
             ]);
 
             GenerationBreakdown::create([
-                "generation_id" => $generation->id,
-                "type" => GenerationBreakdownType::ESTIMATE,
-                "prompt_tokens" => $estimate->tokens->promptTokens,
-                "prompt_rate" => $estimate->prices->rates->inputTextTokens,
-                "prompt_cost" => $estimate->costs->promptCost,
-                "images_tokens" => $estimate->tokens->imagesTokens,
-                "images_rate" => $estimate->prices->rates->inputImageTokens,
-                "images_cost" => $estimate->costs->imagesCost,
-                "output_tokens" => $estimate->tokens->outputTokens,
-                "output_rate" => $estimate->prices->rates->outputTokens,
-                "output_cost" => $estimate->costs->outputCost,
-                "reasoning_tokens" => $estimate->tokens->reasoningTokens,
-                "reasoning_rate" => $estimate->prices->rates->reasoningTokens,
-                "reasoning_cost" => $estimate->costs->reasoningCost,
-                "tokens" => $estimate->tokens->totalTokens,
-                "provider_cost" => $estimate->costs->providerCost,
-                "profit" => $estimate->costs->profit,
-                "total" => $estimate->costs->total,
+                'generation_id' => $generation->id,
+                'type' => GenerationBreakdownType::ESTIMATE,
+                'prompt_tokens' => $estimate->tokens->promptTokens,
+                'prompt_rate' => $estimate->prices->rates->inputTextTokens,
+                'prompt_cost' => $estimate->costs->promptCost,
+                'images_tokens' => $estimate->tokens->imagesTokens,
+                'images_rate' => $estimate->prices->rates->inputImageTokens,
+                'images_cost' => $estimate->costs->imagesCost,
+                'output_tokens' => $estimate->tokens->outputTokens,
+                'output_rate' => $estimate->prices->rates->outputTokens,
+                'output_cost' => $estimate->costs->outputCost,
+                'reasoning_tokens' => $estimate->tokens->reasoningTokens,
+                'reasoning_rate' => $estimate->prices->rates->reasoningTokens,
+                'reasoning_cost' => $estimate->costs->reasoningCost,
+                'tokens' => $estimate->tokens->totalTokens,
+                'provider_cost' => $estimate->costs->providerCost,
+                'profit' => $estimate->costs->profit,
+                'total' => $estimate->costs->total,
             ]);
 
             BalanceService::storeTxAndUpdateBalances($generation, $estimate->costs->total, TransactionType::RESERVATION, $availableBalance, $reservationBalance, $user)->returnOrFail();
-            $providerReference = PixelForgeService::createGeneration($generation)->returnOrFail()->data["reference"];
-            $generation->update(["provider_reference" => $providerReference]);
-
+            $providerReference = PixelForgeService::createGeneration($generation)->returnOrFail()->data['reference'];
+            $generation->update(['provider_reference' => $providerReference]);
 
             DB::commit();
 
             GenerationUpdated::dispatch($generation);
 
-            $data["generation"] = $generation;
+            $data['generation'] = $generation;
         } catch (PixelForgeException $error) {
             DB::rollBack();
-            Log::error("Failed to create generation.Error:" . $error);
+            Log::error('Failed to create generation.Error:'.$error);
             $errors[] = $error->getMessage();
         } catch (Exception $error) {
             DB::rollBack();
-            Log::error("Failed to create generation.Error:" . $error);
-            $errors[] = "Failed to create generation";
+            Log::error('Failed to create generation.Error:'.$error);
+            $errors[] = 'Failed to create generation';
         }
 
         return new ServiceResponse($errors, $data);
@@ -194,20 +193,19 @@ class GenerationService
         try {
 
             if ($generation->status != Status::QUEUED) {
-                return new ServiceResponse($errors, ["generation" => $generation]);
+                return new ServiceResponse($errors, ['generation' => $generation]);
             }
 
             $generation->update([
-                "status" => Status::PROCESSING
+                'status' => Status::PROCESSING,
             ]);
-
 
             GenerationUpdated::dispatch($generation);
 
-            $data["generation"] = $generation->fresh();
+            $data['generation'] = $generation->fresh();
         } catch (Exception $error) {
-            Log::error("Failed to handle processing webhook.Error:" . $error);
-            $errors[] = "Failed to handle processing webhook";
+            Log::error('Failed to handle processing webhook.Error:'.$error);
+            $errors[] = 'Failed to handle processing webhook';
         }
 
         return new ServiceResponse($errors, $data);
@@ -220,8 +218,8 @@ class GenerationService
 
         try {
 
-            if (!in_array($generation->status, [Status::QUEUED, Status::PROCESSING])) {
-                return new ServiceResponse($errors, ["generation" => $generation]);
+            if (! in_array($generation->status, [Status::QUEUED, Status::PROCESSING])) {
+                return new ServiceResponse($errors, ['generation' => $generation]);
             }
 
             $availableBalance = BalanceRepository::getClientBalanceOrFail($generation->user, Type::AVAILABLE);
@@ -230,8 +228,8 @@ class GenerationService
             DB::beginTransaction();
 
             $generation->update([
-                "status" => Status::FAILED,
-                "error" => $payload["data"]["object"]["error"]
+                'status' => Status::FAILED,
+                'error' => $payload['data']['object']['error'],
             ]);
 
             BalanceService::storeTxAndUpdateBalances($generation, $generation->estimateBreakdown->total, TransactionType::REFUND, $reservationBalance, $availableBalance, $generation->user)->returnOrFail();
@@ -240,11 +238,11 @@ class GenerationService
 
             GenerationUpdated::dispatch($generation);
 
-            $data["generation"] = $generation->fresh();
+            $data['generation'] = $generation->fresh();
         } catch (Exception $error) {
             DB::rollBack();
-            Log::error("Failed to handle failed webhook.Error:" . $error);
-            $errors[] = "Failed to handle failed webhook";
+            Log::error('Failed to handle failed webhook.Error:'.$error);
+            $errors[] = 'Failed to handle failed webhook';
         }
 
         return new ServiceResponse($errors, $data);
@@ -257,31 +255,29 @@ class GenerationService
 
         try {
 
-            if (!in_array($generation->status, [Status::QUEUED, Status::PROCESSING])) {
-                return new ServiceResponse($errors, ["generation" => $generation]);
+            if (! in_array($generation->status, [Status::QUEUED, Status::PROCESSING])) {
+                return new ServiceResponse($errors, ['generation' => $generation]);
             }
 
             $tokensBreakedown = new TokenBreakdownDto(
-                $payload["data"]["object"]["usage"]["input_text_tokens"],
-                $payload["data"]["object"]["usage"]["input_image_tokens"],
-                $payload["data"]["object"]["usage"]["output_tokens"],
-                $payload["data"]["object"]["usage"]["reasoning_tokens"]
+                $payload['data']['object']['usage']['input_text_tokens'],
+                $payload['data']['object']['usage']['input_image_tokens'],
+                $payload['data']['object']['usage']['output_tokens'],
+                $payload['data']['object']['usage']['reasoning_tokens']
             );
 
             $tokenRates = new TokenRatesDto(
-                $payload["data"]["object"]["rates"]["input_text_tokens"],
-                $payload["data"]["object"]["rates"]["input_image_tokens"],
-                $payload["data"]["object"]["rates"]["output_tokens"],
-                $payload["data"]["object"]["rates"]["reasoning_tokens"]
+                $payload['data']['object']['rates']['input_text_tokens'],
+                $payload['data']['object']['rates']['input_image_tokens'],
+                $payload['data']['object']['rates']['output_tokens'],
+                $payload['data']['object']['rates']['reasoning_tokens']
             );
 
-            $costsBreakdown = self::calculateTokensCost($tokensBreakedown, $tokenRates)->returnOrFail()->data["costs"];
+            $costsBreakdown = self::calculateTokensCost($tokensBreakedown, $tokenRates)->returnOrFail()->data['costs'];
 
             $availableBalance = BalanceRepository::getClientBalanceOrFail($generation->user, Type::AVAILABLE);
             $reservationBalance = BalanceRepository::getClientBalanceOrFail($generation->user, Type::RESERVATION);
             $platformBalance = BalanceRepository::getPlatfromBalanceOrFail();
-
-
 
             $markupAmount = bcdiv(bcmul($costsBreakdown->providerCost, $generation->markup_percentage), 100);
             $calculatedTotal = bcadd($costsBreakdown->providerCost, $markupAmount);
@@ -296,31 +292,31 @@ class GenerationService
             DB::beginTransaction();
 
             $generation->update([
-                "status" => Status::SUCCEEDED,
-                "image_url" => $payload["data"]["object"]["image_url"],
-                "image_url_expires_at" => Carbon::parse($payload["data"]["object"]["image_url_expires_at"]),
-                "completed_at" => Carbon::parse($payload["data"]["object"]["completed_at"])
+                'status' => Status::SUCCEEDED,
+                'image_url' => $payload['data']['object']['image_url'],
+                'image_url_expires_at' => Carbon::parse($payload['data']['object']['image_url_expires_at']),
+                'completed_at' => Carbon::parse($payload['data']['object']['completed_at']),
             ]);
 
             GenerationBreakdown::create([
-                "generation_id" => $generation->id,
-                "type" => GenerationBreakdownType::ACTUAL,
-                "prompt_tokens" => $tokensBreakedown->promptTokens,
-                "prompt_rate" => $tokenRates->inputTextTokens,
-                "prompt_cost" => $costsBreakdown->promptCost,
-                "images_tokens" => $tokensBreakedown->imagesTokens,
-                "images_rate" => $tokenRates->inputImageTokens,
-                "images_cost" => $costsBreakdown->imagesCost,
-                "output_tokens" => $tokensBreakedown->outputTokens,
-                "output_rate" => $tokenRates->outputTokens,
-                "output_cost" => $costsBreakdown->outputCost,
-                "reasoning_tokens" => $tokensBreakedown->reasoningTokens,
-                "reasoning_rate" => $tokenRates->reasoningTokens,
-                "reasoning_cost" => $costsBreakdown->reasoningCost,
-                "tokens" => $tokensBreakedown->totalTokens,
-                "provider_cost" => $costsBreakdown->providerCost,
-                "profit" => $costsBreakdown->profit,
-                "total" => $costsBreakdown->total,
+                'generation_id' => $generation->id,
+                'type' => GenerationBreakdownType::ACTUAL,
+                'prompt_tokens' => $tokensBreakedown->promptTokens,
+                'prompt_rate' => $tokenRates->inputTextTokens,
+                'prompt_cost' => $costsBreakdown->promptCost,
+                'images_tokens' => $tokensBreakedown->imagesTokens,
+                'images_rate' => $tokenRates->inputImageTokens,
+                'images_cost' => $costsBreakdown->imagesCost,
+                'output_tokens' => $tokensBreakedown->outputTokens,
+                'output_rate' => $tokenRates->outputTokens,
+                'output_cost' => $costsBreakdown->outputCost,
+                'reasoning_tokens' => $tokensBreakedown->reasoningTokens,
+                'reasoning_rate' => $tokenRates->reasoningTokens,
+                'reasoning_cost' => $costsBreakdown->reasoningCost,
+                'tokens' => $tokensBreakedown->totalTokens,
+                'provider_cost' => $costsBreakdown->providerCost,
+                'profit' => $costsBreakdown->profit,
+                'total' => $costsBreakdown->total,
             ]);
 
             if ($refundAmount > 0) {
@@ -330,21 +326,19 @@ class GenerationService
             BalanceService::storeTxAndUpdateBalances($generation, $captureAmount, TransactionType::CAPTURE, $reservationBalance, $platformBalance, $generation->user)->returnOrFail();
             BalanceService::storeTxAndUpdateBalances($generation, $costsBreakdown->providerCost, TransactionType::PROVIDER_PAYMENT, $platformBalance, null)->returnOrFail();
 
-
             DB::commit();
 
             GenerationUpdated::dispatch($generation);
-            
-            $data["generation"] = $generation->fresh();
+
+            $data['generation'] = $generation->fresh();
         } catch (Exception $error) {
             DB::rollBack();
-            Log::error("Failed to handle succeededd webhook.Error:" . $error);
-            $errors[] = "Failed to handle succeededd webhook";
+            Log::error('Failed to handle succeededd webhook.Error:'.$error);
+            $errors[] = 'Failed to handle succeededd webhook';
         }
 
         return new ServiceResponse($errors, $data);
     }
-
 
     public static function getUserDashboardStats(User $user, Carbon $fromDate, Carbon $toDate): ServiceResponse
     {
@@ -355,26 +349,24 @@ class GenerationService
             $countByStatus = [];
             foreach (Status::cases() as $status) {
                 $countByStatus[] = [
-                    "key" => $status->value,
-                    "label" => $status->label(),
-                    "count" => GenerationRepository::getUserGenerationsCountByStatusInRange($user, $status, $fromDate, $toDate)
+                    'key' => $status->value,
+                    'label' => $status->label(),
+                    'count' => GenerationRepository::getUserGenerationsCountByStatusInRange($user, $status, $fromDate, $toDate),
                 ];
             }
 
             $total = GenerationRepository::getUserTotalInRange($user, $fromDate, $toDate);
 
-
-            $data["count_by_status"] = $countByStatus;
-            $data["total"] = $total;
+            $data['count_by_status'] = $countByStatus;
+            $data['total'] = $total;
 
         } catch (Exception $error) {
-            Log::error("Failed to get user dashboard stats.Error:" . $error);
-            $errors[] = "Failed to get user dashboard stats";
+            Log::error('Failed to get user dashboard stats.Error:'.$error);
+            $errors[] = 'Failed to get user dashboard stats';
         }
 
         return new ServiceResponse($errors, $data);
     }
-
 
     public static function getAdminDashboardStats(Carbon $fromDate, Carbon $toDate, ?User $user = null): ServiceResponse
     {
@@ -385,39 +377,38 @@ class GenerationService
             $countByStatus = [];
             $statsByDay = [];
             $totals = [
-                "generations" => 0,
-                "input_text_tokens" => 0,
-                "input_image_tokens" => 0,
-                "output_tokens" => 0,
-                "reasoning_tokens" => 0,
-                "total_tokens" => 0,
-                "total" => "0",
-                "provider_cost" => "0",
-                "profit" => "0"
+                'generations' => 0,
+                'input_text_tokens' => 0,
+                'input_image_tokens' => 0,
+                'output_tokens' => 0,
+                'reasoning_tokens' => 0,
+                'total_tokens' => 0,
+                'total' => '0',
+                'provider_cost' => '0',
+                'profit' => '0',
             ];
 
-            foreach(Status::cases() as $status){
+            foreach (Status::cases() as $status) {
                 $countByStatus[] = [
-                    "key" => $status->value,
-                    "label" => $status->label(),
-                    "count" => GenerationRepository::getNumberOfGenrationByStatusInRange($status, $fromDate, $toDate, $user)
+                    'key' => $status->value,
+                    'label' => $status->label(),
+                    'count' => GenerationRepository::getNumberOfGenrationByStatusInRange($status, $fromDate, $toDate, $user),
                 ];
             }
 
             $dailyStats = GenerationRepository::getDailyStatsInRange($fromDate, $toDate, $user);
 
-
-            foreach($dailyStats as $day){
+            foreach ($dailyStats as $day) {
                 $stats = [
-                    "date" => $day->date
+                    'date' => $day->date,
                 ];
 
-                foreach(["generations", "input_text_tokens", "input_image_tokens", "output_tokens", "reasoning_tokens", "total_tokens"] as $field){
+                foreach (['generations', 'input_text_tokens', 'input_image_tokens', 'output_tokens', 'reasoning_tokens', 'total_tokens'] as $field) {
                     $stats[$field] = (int) $day->$field;
                     $totals[$field] += $stats[$field];
                 }
 
-                foreach(["total", "provider_cost", "profit"] as $field){
+                foreach (['total', 'provider_cost', 'profit'] as $field) {
                     $stats[$field] = $day->$field;
                     $totals[$field] = bcadd($totals[$field], $stats[$field]);
                 }
@@ -425,13 +416,13 @@ class GenerationService
                 $statsByDay[] = $stats;
             }
 
-            $data["count_by_status"] = $countByStatus;
-            $data["daily_stats"] = $statsByDay;
-            $data["totals"] = $totals;
+            $data['count_by_status'] = $countByStatus;
+            $data['daily_stats'] = $statsByDay;
+            $data['totals'] = $totals;
 
         } catch (Exception $error) {
-            Log::error("Failed to get admin dashboard stats.Error:" . $error);
-            $errors[] = "Failed to get admin dashboard stats";
+            Log::error('Failed to get admin dashboard stats.Error:'.$error);
+            $errors[] = 'Failed to get admin dashboard stats';
         }
 
         return new ServiceResponse($errors, $data);
