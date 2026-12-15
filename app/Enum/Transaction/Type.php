@@ -20,4 +20,12 @@ enum Type: int
             self::PROVIDER_PAYMENT => "Provider Payment",
         };
     }
+
+    public static function options(): array
+    {
+        return array_map(fn(self $quality) => [
+            'value' => $quality->value,
+            'label' => $quality->label(),
+        ], self::cases());
+    }
 }

@@ -43,6 +43,10 @@
                         <Webhook class="size-5" aria-hidden="true" />
                         Webhooks
                     </SidebarLink>
+                    <SidebarLink href="/admin/transactions" @click="menuOpen = false">
+                        <ArrowLeftRight class="size-5" aria-hidden="true" />
+                        Transactions
+                    </SidebarLink>
                 </template>
 
                 <template v-else>
@@ -80,13 +84,14 @@
 
 <script>
 import { Link } from "@inertiajs/vue3";
-import { Images, LayoutDashboard, LogOut, Menu, UserRound, Users, Wallet, Webhook, X } from "@lucide/vue";
+import { ArrowLeftRight, Images, LayoutDashboard, LogOut, Menu, UserRound, Users, Wallet, Webhook, X } from "@lucide/vue";
 import SidebarLink from "@/components/SidebarLink.vue";
 import AuthService from "@/Service/AuthService";
 import Redirect from "@/Helpers/Redirect";
 
 export default {
     components: {
+        ArrowLeftRight,
         SidebarLink,
         Link,
         Images,
