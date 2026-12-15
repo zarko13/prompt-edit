@@ -16,6 +16,7 @@ use App\Enum\Generation\Size;
 use App\Enum\Generation\Status;
 use App\Enum\GenerationBreakdown\Type as GenerationBreakdownType;
 use App\Enum\Transaction\Type as TransactionType;
+use App\Exceptions\PixelForgeException;
 use App\Models\Generation;
 use App\Models\GenerationBreakdown;
 use App\Models\User;
@@ -221,6 +222,10 @@ class GenerationService
 
             DB::commit();
             $data["generation"] = $generation;
+        } catch (PixelForgeException $error) {
+            DB::rollBack();
+            Log::error("Failed to create generation.Error:" . $error);
+            $errors[] = $error->getMessage();
         } catch (Exception $error) {
             DB::rollBack();
             Log::error("Failed to create generation.Error:" . $error);

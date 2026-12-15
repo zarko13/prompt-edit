@@ -3,6 +3,7 @@
 namespace App\Repositories\PixelForge;
 
 use App\DTO\PixelForge\PricesDto;
+use App\Exceptions\PixelForgeException;
 use App\Models\Generation;
 use App\Repositories\ServiceResponse;
 use Exception;
@@ -22,7 +23,7 @@ class PixelForgeService
             if (!$result["success"]) {
                 return new ServiceResponse(["Failed to get prices"], $data);
             }
-            
+
 
             $data["prices"] = PricesDto::from($result["data"]);
         } catch (Exception $error) {
@@ -42,10 +43,17 @@ class PixelForgeService
             $result = PixelForgeClient::createGeneration($generation);
 
             if (!$result["success"]) {
+                $message = $result["data"]["error"]["message"] ?? null;
+                if ($message) {
+                    throw new PixelForgeException($message);
+                }
+
                 return new ServiceResponse(["Failed to create generation"], $data);
             }
 
             $data["reference"] = $result["data"]["id"];
+        } catch (PixelForgeException $error) {
+            throw $error;
         } catch (Exception $error) {
             Log::error("Failed to create generation.Error:" . $error);
             $errors[] = "Failed to create generation";
