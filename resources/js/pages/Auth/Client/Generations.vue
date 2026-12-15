@@ -90,6 +90,7 @@ import CreateGenerationModal from "@/components/Client/CreateGenerationModal.vue
 import DateHelper from "@/Helpers/DateHelper";
 import Redirect from "@/Helpers/Redirect";
 import Str from "@/Helpers/Str";
+import Broadcast from "@/Helpers/Broadcast";
 
 export default {
     props: {
@@ -124,6 +125,7 @@ export default {
     },
 
     mounted: function(){
+        Broadcast.listen("generation.updated", this.refreshGenerations);
         const params = new URLSearchParams(this.$page.url.split("?")[1]);
 
         if(params.get("create") === "1"){
@@ -145,6 +147,10 @@ export default {
     methods: {
         formatDate: DateHelper.format,
         limit: Str.limit,
+
+        refreshGenerations: function(){
+            Redirect.reload({ only: ["genrations"] });
+        },
 
         getGenerations: function(){
             Redirect.to("/generations", {

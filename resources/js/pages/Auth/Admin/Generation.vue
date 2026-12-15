@@ -229,6 +229,8 @@ import Navigation from "@/components/Navigation.vue";
 import { Head, Link } from "@inertiajs/vue3";
 import { ArrowLeft, Image as ImageIcon } from "@lucide/vue";
 import DateHelper from "@/Helpers/DateHelper";
+import Broadcast from "@/Helpers/Broadcast";
+import Redirect from "@/Helpers/Redirect";
 
 export default {
     props: {
@@ -254,6 +256,10 @@ export default {
         };
     },
 
+    mounted: function(){
+        Broadcast.listen("generation.updated", this.refreshGeneration);
+    },
+
     computed: {
         breakdowns: function(){
             return [
@@ -268,7 +274,13 @@ export default {
     },
 
     methods: {
-        formatDate: DateHelper.format
+        formatDate: DateHelper.format,
+
+        refreshGeneration: function(event){
+            if(event.id === this.generation.id){
+                Redirect.reload({ only: ["generation"] });
+            }
+        }
     }
 };
 </script>

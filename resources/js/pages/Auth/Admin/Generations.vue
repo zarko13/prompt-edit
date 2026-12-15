@@ -116,6 +116,7 @@ import { Image as ImageIcon } from "@lucide/vue";
 import DateHelper from "@/Helpers/DateHelper";
 import Redirect from "@/Helpers/Redirect";
 import Str from "@/Helpers/Str";
+import Broadcast from "@/Helpers/Broadcast";
 
 export default {
     props: {
@@ -145,6 +146,10 @@ export default {
         };
     },
 
+    mounted: function(){
+        Broadcast.listen("generation.updated", this.refreshGenerations);
+    },
+
     watch: {
         "$page.url": function(url){
             const params = new URLSearchParams(url.split("?")[1]);
@@ -159,6 +164,10 @@ export default {
     methods: {
         formatDate: DateHelper.format,
         limit: Str.limit,
+
+        refreshGenerations: function(){
+            Redirect.reload({ only: ["genrations"] });
+        },
 
         getGenerations: function(){
             Redirect.to("/admin/generations", {

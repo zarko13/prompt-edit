@@ -152,11 +152,18 @@ export default {
 
     mounted: function(){
         Broadcast.listen("balance.updated", this.refreshBalances);
+        Broadcast.listen("generation.updated", this.refreshGenerations);
     },
 
     methods: {
         formatDate: DateHelper.format,
         limit: Str.limit,
+
+        refreshGenerations: function(event){
+            if(event.user_id === this.user.id){
+                Redirect.reload({ only: ["generations"] });
+            }
+        },
 
         refreshBalances: function(event){
             if(event.user_id === this.user.id){

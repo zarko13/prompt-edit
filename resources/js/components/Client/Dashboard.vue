@@ -145,6 +145,8 @@ export default {
 
     mounted: async function(){
         Broadcast.listen("balance.updated", this.getBalances);
+        Broadcast.listen("generation.updated", this.getDashboardStats);
+        Broadcast.listen("generation.updated", this.getRecentGenerations);
         await Promise.all([this.getBalances(), this.getDashboardStats(), this.getRecentGenerations()]);
     },
 
