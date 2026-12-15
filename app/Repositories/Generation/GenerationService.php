@@ -100,30 +100,12 @@ class GenerationService
 
         try {
 
-            $promptCost = self::calculateTokenCost($tokens->promptTokens, $rates->inputTextTokens)->returnOrFail()->data["cost"];
-            $imagesCost = self::calculateTokenCost($tokens->imagesTokens, $rates->inputImageTokens)->returnOrFail()->data["cost"];
-            $outputCost = self::calculateTokenCost($tokens->outputTokens, $rates->outputTokens)->returnOrFail()->data["cost"];
-            $reasoningCost = self::calculateTokenCost($tokens->reasoningTokens, $rates->reasoningTokens)->returnOrFail()->data["cost"];
+            $promptCost = bcdiv(bcmul($tokens->promptTokens, $rates->inputTextTokens), Number::TOKENS_UNIT);
+            $imagesCost = bcdiv(bcmul($tokens->imagesTokens, $rates->inputImageTokens), Number::TOKENS_UNIT);
+            $outputCost = bcdiv(bcmul($tokens->outputTokens, $rates->outputTokens), Number::TOKENS_UNIT);
+            $reasoningCost = bcdiv(bcmul($tokens->reasoningTokens, $rates->reasoningTokens), Number::TOKENS_UNIT);
 
             $data["costs"] = new CostBreakdownDto($promptCost, $imagesCost, $outputCost, $reasoningCost);
-        } catch (Exception $error) {
-            Log::error("Failed to calculate tokens cost.Error:" . $error);
-            $errors[] = "Failed to calculate tokens cost";
-        }
-
-        return new ServiceResponse($errors, $data);
-    }
-
-    private static function calculateTokenCost(int $tokens, string $rate): ServiceResponse
-    {
-        $errors = null;
-        $data = [];
-
-        try {
-
-            $cost = bcdiv(bcmul($tokens, $rate), Number::TOKENS_UNIT);
-
-            $data["cost"] = $cost;
         } catch (Exception $error) {
             Log::error("Failed to calculate tokens cost.Error:" . $error);
             $errors[] = "Failed to calculate tokens cost";
