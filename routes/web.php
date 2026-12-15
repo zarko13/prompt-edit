@@ -51,4 +51,5 @@ Route::prefix("admin")->group(function () {
     Route::get("transactions", [TransactionController::class, "index"]);
 
     Route::get("generations", [AdminGenerationController::class, "index"]);
+    Route::get("generations/{id}", [AdminGenerationController::class, "show"]);
 });

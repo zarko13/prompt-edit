@@ -22,7 +22,10 @@
                     </div>
                     <div>
                         <dt class="text-muted">Generation</dt>
-                        <dd class="mt-2 font-medium">{{ webhook.generation_id ? '#' + webhook.generation_id : '—' }}</dd>
+                        <dd class="mt-2 font-medium">
+                            <Link v-if="webhook.generation_id" :href="'/admin/generations/' + webhook.generation_id" class="hover:underline">#{{ webhook.generation_id }}</Link>
+                            <span v-else class="text-muted">—</span>
+                        </dd>
                     </div>
                     <div>
                         <dt class="text-muted">Received</dt>

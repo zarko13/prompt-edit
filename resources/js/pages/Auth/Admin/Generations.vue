@@ -50,6 +50,7 @@
                                 <th scope="col" class="px-4 py-3 text-right font-medium">Total · USD</th>
                                 <th scope="col" class="px-4 py-3 text-right font-medium">Provider cost · USD</th>
                                 <th scope="col" class="px-6 py-3 text-right font-medium">Profit · USD</th>
+                                <th scope="col" class="px-6 py-3 text-right font-medium">Details</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line">
@@ -83,9 +84,12 @@
                                 <td class="px-4 py-4 text-right font-medium tabular-nums">${{ generation.total }}</td>
                                 <td class="px-4 py-4 text-right tabular-nums">${{ generation.provider_cost }}</td>
                                 <td class="px-6 py-4 text-right font-medium tabular-nums">${{ generation.profit }}</td>
+                                <td class="px-6 py-4 text-right">
+                                    <Link :href="'/admin/generations/' + generation.id" class="button-secondary" :aria-label="'View generation ' + generation.id">Details</Link>
+                                </td>
                             </tr>
                             <tr v-if="!genrations.data.length">
-                                <td colspan="7" class="px-6 py-8 text-center text-muted">No generations to display.</td>
+                                <td colspan="8" class="px-6 py-8 text-center text-muted">No generations to display.</td>
                             </tr>
                         </tbody>
                     </table>

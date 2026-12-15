@@ -46,4 +46,23 @@ class GenerationController extends BaseAdminController
             "statuses" => Status::options(),
         ]);
     }
+
+    public function show(int $id): Response
+    {
+        $generation = Generation::with([
+                                        "user",
+                                        "estimateBreakdown",
+                                        "actualBreakdown",
+                                        "transactions.fromBalance",
+                                        "transactions.toBalance",
+                                        "webhooks"
+                                    ])
+                                ->findOrFail($id);
+
+
+
+        return Inertia::render("Auth/Admin/Generation", [
+            "generation" => $generation
+        ]);
+    }
 }

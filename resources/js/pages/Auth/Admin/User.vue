@@ -75,6 +75,7 @@
                                 <th scope="col" class="px-4 py-3 font-medium">Status</th>
                                 <th scope="col" class="px-4 py-3 font-medium">Created</th>
                                 <th scope="col" class="px-6 py-3 text-right font-medium">Cost · USD</th>
+                                <th scope="col" class="px-6 py-3 text-right font-medium">Details</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line">
@@ -99,9 +100,12 @@
                                 </td>
                                 <td class="px-4 py-4 whitespace-nowrap text-muted">{{ formatDate(generation.created_at) }}</td>
                                 <td class="px-6 py-4 text-right font-medium tabular-nums">${{ generation.total }}</td>
+                                <td class="px-6 py-4 text-right">
+                                    <Link :href="'/admin/generations/' + generation.id" class="button-secondary" :aria-label="'View generation ' + generation.id">Details</Link>
+                                </td>
                             </tr>
                             <tr v-if="!generations.data.length">
-                                <td colspan="4" class="px-6 py-8 text-center text-muted">No generations to display.</td>
+                                <td colspan="5" class="px-6 py-8 text-center text-muted">No generations to display.</td>
                             </tr>
                         </tbody>
                     </table>

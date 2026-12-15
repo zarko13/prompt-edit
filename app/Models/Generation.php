@@ -141,6 +141,11 @@ class Generation extends Model
         return $this->morphMany(Transaction::class, 'transactionable');
     }
 
+    public function webhooks(): HasMany
+    {
+        return $this->hasMany(Webhook::class);
+    }
+
     public function generationBreakdowns(): HasMany
     {
         return $this->hasMany(GenerationBreakdown::class);

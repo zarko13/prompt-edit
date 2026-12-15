@@ -44,7 +44,10 @@
                             <tr v-for="webhook in webhooks.data" :key="webhook.id">
                                 <td class="px-6 py-4 font-medium break-all">{{ webhook.reference }}</td>
                                 <td class="px-6 py-4">{{ webhook.display_type }}</td>
-                                <td class="px-6 py-4 text-muted">{{ webhook.generation_id ? '#' + webhook.generation_id : '—' }}</td>
+                                <td class="px-6 py-4">
+                                    <Link v-if="webhook.generation_id" :href="'/admin/generations/' + webhook.generation_id" class="font-medium hover:underline">#{{ webhook.generation_id }}</Link>
+                                    <span v-else class="text-muted">—</span>
+                                </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-muted">{{ formatDate(webhook.created_at) }}</td>
                                 <td class="px-6 py-4 text-right">
                                     <Link :href="'/admin/webhooks/' + webhook.id" class="button-secondary" :aria-label="'View webhook ' + webhook.reference">Details</Link>
