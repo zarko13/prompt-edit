@@ -33,45 +33,6 @@ use Illuminate\Support\Str;
 
 class GenerationService
 {
-    private static function calculatePromptTokens(string $prompt, int $charsPerToken, float $variance): ServiceResponse
-    {
-        $errors = null;
-        $data = [];
-
-        try {
-
-            $numberOfChars = grapheme_strlen($prompt);
-            $tokens = bcceil(bcdiv($numberOfChars, $charsPerToken));
-            $variance = bcceil(bcmul($tokens, $variance));
-            $tokensWithVariance = bcadd($tokens, $variance);
-
-            $data["tokens"] = $tokensWithVariance;
-        } catch (Exception $error) {
-            Log::error("Failed to calculate prompt tokens.Error:" . $error);
-            $errors[] = "Failed to calculate prompt tokens";
-        }
-
-        return new ServiceResponse($errors, $data);
-    }
-
-    private static function calculateReferenceImagesTokens(array $referenceImages, int $tokensPerImage): ServiceResponse
-    {
-        $errors = null;
-        $data = [];
-
-        try {
-
-            $tokens = bcmul(count($referenceImages), $tokensPerImage);
-
-            $data["tokens"] = $tokens;
-        } catch (Exception $error) {
-            Log::error("Failed to calculate reference images tokens.Error:" . $error);
-            $errors[] = "Failed to calculate reference images tokens";
-        }
-
-        return new ServiceResponse($errors, $data);
-    }
-
     private static function calculateTokens(string $prompt, Size $size, Quality $quality, array $referenceImages, TokenConfigDto $tokenConfig): ServiceResponse
     {
         $errors = null;
@@ -79,8 +40,12 @@ class GenerationService
 
         try {
 
-            $promptTokens = self::calculatePromptTokens($prompt, $tokenConfig->charactersPerTextToken, $tokenConfig->textTokenVariance)->returnOrFail()->data["tokens"];
-            $imagesTokens = self::calculateReferenceImagesTokens($referenceImages, $tokenConfig->perReferenceImage)->returnOrFail()->data["tokens"];
+            $numberOfChars = grapheme_strlen($prompt);
+            $promptTokens = bcceil(bcdiv($numberOfChars, $tokenConfig->charactersPerTextToken));
+            $variance = bcceil(bcmul($promptTokens, $tokenConfig->textTokenVariance));
+            $promptTokens = bcadd($promptTokens, $variance);
+
+            $imagesTokens = bcmul(count($referenceImages), $tokenConfig->perReferenceImage);
             $outputTokens = $tokenConfig->output->forQuality($quality)->forSize($size);
             $reasoningTokens = $tokenConfig->reasoning->forQuality($quality)->max;
 
