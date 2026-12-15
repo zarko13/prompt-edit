@@ -6,7 +6,10 @@ use App\Enum\Generation\Quality;
 use App\Enum\Generation\Size;
 use App\Enum\Generation\Status;
 use App\Http\Controllers\Base\BaseAdminController;
+use App\Http\Requests\GenerationDashboardReportRequest;
 use App\Models\Generation;
+use App\Repositories\PixelForge\PixelForgeService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
@@ -64,5 +67,9 @@ class GenerationController extends BaseAdminController
         return Inertia::render("Auth/Admin/Generation", [
             "generation" => $generation
         ]);
+    }
+
+    public function asyncGenerationsProviderReport(GenerationDashboardReportRequest $request):JsonResponse{
+        return PixelForgeService::getUsage(Carbon::parse($request->input("from_date")), Carbon::parse($request->input("to_date")))->toAsyncResponse();
     }
 }

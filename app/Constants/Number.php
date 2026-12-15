@@ -13,4 +13,6 @@ class Number
     public const int MAX_CHARS = 4000;
 
     public const int TOKENS_UNIT = 1000000;
+
+    public const int MAX_REPORT_DATE_DIFFERENCE = 91;
 }

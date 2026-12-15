@@ -29,4 +29,11 @@ export default class GenerationService {
             to_date: toDate
         });
     }
+
+    static getProviderReport(fromDate, toDate){
+        return Http.get("/admin/async/generations-provider-report", {
+            from_date: fromDate,
+            to_date: toDate
+        });
+    }
 }

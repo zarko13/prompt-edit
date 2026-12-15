@@ -53,6 +53,7 @@ Route::prefix("admin")->group(function () {
 
     Route::get("generations", [AdminGenerationController::class, "index"]);
     Route::get("generations/{id}", [AdminGenerationController::class, "show"]);
+    Route::get("async/generations-provider-report", [AdminGenerationController::class, "asyncGenerationsProviderReport"]);
 
     Route::get("async/balances-sum", [AdminBalanceController::class, "asyncBalancesSum"]);
 });
