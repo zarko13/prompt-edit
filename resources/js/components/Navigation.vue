@@ -39,6 +39,10 @@
                         <Wallet class="size-5" aria-hidden="true" />
                         Credits
                     </SidebarLink>
+                    <SidebarLink href="/admin/webhooks" @click="menuOpen = false">
+                        <Webhook class="size-5" aria-hidden="true" />
+                        Webhooks
+                    </SidebarLink>
                 </template>
 
                 <template v-else>
@@ -76,7 +80,7 @@
 
 <script>
 import { Link } from "@inertiajs/vue3";
-import { Images, LayoutDashboard, LogOut, Menu, UserRound, Users, Wallet, X } from "@lucide/vue";
+import { Images, LayoutDashboard, LogOut, Menu, UserRound, Users, Wallet, Webhook, X } from "@lucide/vue";
 import SidebarLink from "@/components/SidebarLink.vue";
 import AuthService from "@/Service/AuthService";
 import Redirect from "@/Helpers/Redirect";
@@ -92,6 +96,7 @@ export default {
         UserRound,
         Users,
         Wallet,
+        Webhook,
         X
     },
 

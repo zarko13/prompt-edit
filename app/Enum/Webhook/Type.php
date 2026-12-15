@@ -19,4 +19,12 @@ enum Type: string
             self::FAILED => "Failed"
         };
     }
+
+    public static function options(): array
+    {
+        return array_map(fn(self $quality) => [
+            'value' => $quality->value,
+            'label' => $quality->label(),
+        ], self::cases());
+    }
 }
