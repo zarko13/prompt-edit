@@ -6,7 +6,7 @@ use App\Constants\Number;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Validator;
 
-class GenerationDashboardReportRequest extends BaseAsyncRequest
+class AdminDashboardProviderReportRequest extends BaseAsyncRequest
 {
     public function rules(): array
     {

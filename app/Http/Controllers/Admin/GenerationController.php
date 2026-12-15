@@ -6,8 +6,11 @@ use App\Enum\Generation\Quality;
 use App\Enum\Generation\Size;
 use App\Enum\Generation\Status;
 use App\Http\Controllers\Base\BaseAdminController;
-use App\Http\Requests\GenerationDashboardReportRequest;
+use App\Http\Requests\AdminDashboardProviderReportRequest;
+use App\Http\Requests\AdminDashboardReportRequest;
 use App\Models\Generation;
+use App\Models\User;
+use App\Repositories\Generation\GenerationService;
 use App\Repositories\PixelForge\PixelForgeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -69,7 +72,12 @@ class GenerationController extends BaseAdminController
         ]);
     }
 
-    public function asyncGenerationsProviderReport(GenerationDashboardReportRequest $request):JsonResponse{
+    public function asyncGenerationsProviderReport(AdminDashboardProviderReportRequest $request):JsonResponse{
         return PixelForgeService::getUsage(Carbon::parse($request->input("from_date")), Carbon::parse($request->input("to_date")))->toAsyncResponse();
+    }
+
+    public function asyncGenerationsReport(AdminDashboardReportRequest $request):JsonResponse {
+        $user = $request->input("user_id") ? User::findOrFail($request->input("user_id")) : null;
+        return GenerationService::getAdminDashboardStats(Carbon::parse($request->input("from_date")), Carbon::parse($request->input("to_date")), $user)->toAsyncResponse();
     }
 }

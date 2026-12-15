@@ -411,4 +411,20 @@ class GenerationService
 
         return new ServiceResponse($errors, $data);
     }
+
+
+    public static function getAdminDashboardStats(Carbon $fromDate, Carbon $toDate, ?User $user = null): ServiceResponse
+    {
+        $errors = null;
+        $data = [];
+
+        try {
+
+        } catch (Exception $error) {
+            Log::error("Failed to get admin dashboard stats.Error:" . $error);
+            $errors[] = "Failed to get admin dashboard stats";
+        }
+
+        return new ServiceResponse($errors, $data);
+    }
 }
