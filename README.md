@@ -2,8 +2,6 @@
 
 Image generation app built with Laravel, Vue and Inertia, using the PixelForge API.
 
-Live app: [https://prompt-edit-develop-keccpp.laravel.cloud/](https://prompt-edit-develop-keccpp.laravel.cloud/)
-
 ## Client access
 
 Register an account, add credits and create a generation. Adding credits is simulated; no real payment is required.
