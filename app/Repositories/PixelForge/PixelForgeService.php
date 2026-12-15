@@ -43,8 +43,9 @@ class PixelForgeService
             $result = PixelForgeClient::createGeneration($generation);
 
             if (!$result["success"]) {
+                $type = $result["data"]["error"]["type"] ?? null;
                 $message = $result["data"]["error"]["message"] ?? null;
-                if ($message) {
+                if ($message && in_array($type, ["invalid_request_error", "api_error"])) {
                     throw new PixelForgeException($message);
                 }
 
