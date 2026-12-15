@@ -88,6 +88,7 @@ import { ArrowLeftRight, Images, LayoutDashboard, LogOut, Menu, UserRound, Users
 import SidebarLink from "@/components/SidebarLink.vue";
 import AuthService from "@/Service/AuthService";
 import Redirect from "@/Helpers/Redirect";
+import Broadcast from "@/Helpers/Broadcast";
 
 export default {
     components: {
@@ -125,6 +126,7 @@ export default {
                 return;
             }
 
+            Broadcast.leave();
             Redirect.to("/");
         }
     }

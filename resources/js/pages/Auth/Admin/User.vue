@@ -130,6 +130,8 @@ import { ArrowLeft, Image as ImageIcon, Wallet } from "@lucide/vue";
 import Navigation from "@/components/Navigation.vue";
 import DateHelper from "@/Helpers/DateHelper";
 import Str from "@/Helpers/Str";
+import Broadcast from "@/Helpers/Broadcast";
+import Redirect from "@/Helpers/Redirect";
 
 export default {
     props: {
@@ -148,9 +150,19 @@ export default {
         Navigation
     },
 
+    mounted: function(){
+        Broadcast.listen("balance.updated", this.refreshBalances);
+    },
+
     methods: {
         formatDate: DateHelper.format,
-        limit: Str.limit
+        limit: Str.limit,
+
+        refreshBalances: function(event){
+            if(event.user_id === this.user.id){
+                Redirect.reload({ only: ["balances"] });
+            }
+        }
     }
 };
 </script>

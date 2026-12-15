@@ -8,6 +8,6 @@ class UserChannel
 {
     public function join(User $user, string $id): bool
     {
-        return $user->id === $id;
+        return (string) $user->id === $id;
     }
 }

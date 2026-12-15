@@ -4,4 +4,8 @@ export default class Redirect {
     static to(url, options = {}){
         router.visit(url, options);
     }
+
+    static reload(options = {}){
+        router.reload(options);
+    }
 }

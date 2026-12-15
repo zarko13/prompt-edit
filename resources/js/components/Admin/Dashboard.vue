@@ -188,6 +188,7 @@ import BalanceService from "@/Service/BalanceService";
 import GenerationService from "@/Service/GenerationService";
 import UserService from "@/Service/UserService";
 import DateHelper from "@/Helpers/DateHelper";
+import Broadcast from "@/Helpers/Broadcast";
 
 export default {
     components: {
@@ -212,6 +213,7 @@ export default {
     },
 
     mounted: async function(){
+        Broadcast.listen("balance.updated", this.getBalancesSum);
         await Promise.all([this.getBalancesSum(), this.getProviderReport(), this.getUsers(), this.getAdminReport()]);
     },
 

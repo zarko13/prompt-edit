@@ -117,6 +117,7 @@ import BalanceService from "@/Service/BalanceService";
 import GenerationService from "@/Service/GenerationService";
 import DateHelper from "@/Helpers/DateHelper";
 import Str from "@/Helpers/Str";
+import Broadcast from "@/Helpers/Broadcast";
 
 export default {
     components: {
@@ -143,6 +144,7 @@ export default {
     },
 
     mounted: async function(){
+        Broadcast.listen("balance.updated", this.getBalances);
         await Promise.all([this.getBalances(), this.getDashboardStats(), this.getRecentGenerations()]);
     },
 
