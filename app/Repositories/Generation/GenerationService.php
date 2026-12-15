@@ -16,6 +16,7 @@ use App\Enum\Generation\Size;
 use App\Enum\Generation\Status;
 use App\Enum\GenerationBreakdown\Type as GenerationBreakdownType;
 use App\Enum\Transaction\Type as TransactionType;
+use App\Events\GenerationUpdated;
 use App\Exceptions\PixelForgeException;
 use App\Models\Generation;
 use App\Models\GenerationBreakdown;
@@ -221,6 +222,9 @@ class GenerationService
 
 
             DB::commit();
+
+            GenerationUpdated::dispatch($generation);
+
             $data["generation"] = $generation;
         } catch (PixelForgeException $error) {
             DB::rollBack();
@@ -251,6 +255,7 @@ class GenerationService
             ]);
 
 
+            GenerationUpdated::dispatch($generation);
 
             $data["generation"] = $generation->fresh();
         } catch (Exception $error) {
@@ -285,6 +290,9 @@ class GenerationService
             BalanceService::storeTxAndUpdateBalances($generation, $generation->estimateBreakdown->total, TransactionType::REFUND, $reservationBalance, $availableBalance, $generation->user)->returnOrFail();
 
             DB::commit();
+
+            GenerationUpdated::dispatch($generation);
+
             $data["generation"] = $generation->fresh();
         } catch (Exception $error) {
             DB::rollBack();
@@ -377,6 +385,9 @@ class GenerationService
 
 
             DB::commit();
+
+            GenerationUpdated::dispatch($generation);
+            
             $data["generation"] = $generation->fresh();
         } catch (Exception $error) {
             DB::rollBack();

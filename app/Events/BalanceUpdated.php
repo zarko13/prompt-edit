@@ -6,11 +6,11 @@ use App\Models\Balance;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
-use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
+use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class BalanceUpdated implements ShouldBroadcast, ShouldHandleEventsAfterCommit
+class BalanceUpdated implements ShouldBroadcast, ShouldDispatchAfterCommit
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
@@ -43,10 +43,5 @@ class BalanceUpdated implements ShouldBroadcast, ShouldHandleEventsAfterCommit
             "id" => $this->balance->id,
             "user_id" => $this->balance->user_id,
         ];
-    }
-
-    public function broadcastQueue(): string
-    {
-        return 'brodcasting';
     }
 }
