@@ -18,7 +18,7 @@ class PixelForgeWebhookRequest extends FormRequest
         $type = $this->input('type');
 
         $rules = [
-            "id" => ["required", "unique:webhooks,reference"],
+            "id" => ["required", "string"],
             "type" => ["required", Rule::enum(Type::class)],
             "data" => ["nullable", "array"],
         ];
