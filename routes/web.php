@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CreditController as AdminCreditController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Client\BalanceController;
@@ -37,4 +38,7 @@ Route::post("async/credit-balance", [CreditController::class, "asyncCreditBalanc
 Route::prefix("admin")->group(function () {
     Route::get("users", [UserController::class, "index"]);
     Route::get("users/{id}", [UserController::class, "show"]);
+
+    Route::get("credits", [AdminCreditController::class, "index"]);
+    Route::get("credits/{id}", [AdminCreditController::class, "show"]);
 });

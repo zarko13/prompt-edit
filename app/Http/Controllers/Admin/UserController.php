@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Enum\User\Type;
 use App\Http\Controllers\Base\BaseAdminController;
 use App\Models\User;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -34,8 +33,8 @@ class UserController extends BaseAdminController
         return Inertia::render("Auth/Admin/User", [
             "user" => $user,
             "balances" => $user->balances,
-            "credits" => fn () => $user->credits()->latest()->paginate(10, ['*'], 'credits_page')->withQueryString(),
-            "generations" => fn () => $user->generations()->latest()->paginate(10, ['*'], 'generations_page')->withQueryString(),
+            "credits" => $user->credits()->latest()->paginate(10, ['*'], 'credits_page')->withQueryString(),
+            "generations" => $user->generations()->latest()->paginate(10, ['*'], 'generations_page')->withQueryString(),
         ]);
     }
 }

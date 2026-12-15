@@ -35,15 +35,19 @@
                             <tr>
                                 <th scope="col" class="px-6 py-3 font-medium">Date</th>
                                 <th scope="col" class="px-6 py-3 text-right font-medium">Amount · USD</th>
+                                <th scope="col" class="px-6 py-3 text-right font-medium">Details</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line">
                             <tr v-for="credit in credits.data" :key="credit.id">
                                 <td class="px-6 py-4 whitespace-nowrap text-muted">{{ formatDate(credit.created_at) }}</td>
                                 <td class="px-6 py-4 text-right font-medium tabular-nums">${{ credit.amount }}</td>
+                                <td class="px-6 py-4 text-right">
+                                    <Link :href="'/admin/credits/' + credit.id" class="button-secondary" :aria-label="'View credit ' + credit.id">Details</Link>
+                                </td>
                             </tr>
                             <tr v-if="!credits.data.length">
-                                <td colspan="2" class="px-6 py-8 text-center text-muted">No credits to display.</td>
+                                <td colspan="3" class="px-6 py-8 text-center text-muted">No credits to display.</td>
                             </tr>
                         </tbody>
                     </table>

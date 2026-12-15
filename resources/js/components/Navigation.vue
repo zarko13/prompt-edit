@@ -35,6 +35,10 @@
                         <Images class="size-5" aria-hidden="true" />
                         Generations
                     </button>
+                    <SidebarLink href="/admin/credits" @click="menuOpen = false">
+                        <Wallet class="size-5" aria-hidden="true" />
+                        Credits
+                    </SidebarLink>
                 </template>
 
                 <template v-else>

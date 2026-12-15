@@ -23,6 +23,12 @@ class Transaction extends Model
         "transactionable_type"
     ];
 
+    protected $appends = [
+        "display_type",
+        "display_from_balance",
+        "display_to_balance"
+    ];
+
     protected function casts(): array
     {
         return [
