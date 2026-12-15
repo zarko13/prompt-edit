@@ -36,4 +36,12 @@ export default class GenerationService {
             to_date: toDate
         });
     }
+
+    static getAdminReport(fromDate, toDate, userId = null){
+        return Http.get("/admin/async/generations-report", {
+            from_date: fromDate,
+            to_date: toDate,
+            user_id: userId
+        });
+    }
 }

@@ -419,6 +419,52 @@ class GenerationService
         $data = [];
 
         try {
+            $countByStatus = [];
+            $statsByDay = [];
+            $totals = [
+                "generations" => 0,
+                "input_text_tokens" => 0,
+                "input_image_tokens" => 0,
+                "output_tokens" => 0,
+                "reasoning_tokens" => 0,
+                "total_tokens" => 0,
+                "total" => "0",
+                "provider_cost" => "0",
+                "profit" => "0"
+            ];
+
+            foreach(Status::cases() as $status){
+                $countByStatus[] = [
+                    "key" => $status->value,
+                    "label" => $status->label(),
+                    "count" => GenerationRepository::getNumberOfGenrationByStatusInRange($status, $fromDate, $toDate, $user)
+                ];
+            }
+
+            $dailyStats = GenerationRepository::getDailyStatsInRange($fromDate, $toDate, $user);
+
+
+            foreach($dailyStats as $day){
+                $stats = [
+                    "date" => $day->date
+                ];
+
+                foreach(["generations", "input_text_tokens", "input_image_tokens", "output_tokens", "reasoning_tokens", "total_tokens"] as $field){
+                    $stats[$field] = (int) $day->$field;
+                    $totals[$field] += $stats[$field];
+                }
+
+                foreach(["total", "provider_cost", "profit"] as $field){
+                    $stats[$field] = $day->$field;
+                    $totals[$field] = bcadd($totals[$field], $stats[$field]);
+                }
+
+                $statsByDay[] = $stats;
+            }
+
+            $data["count_by_status"] = $countByStatus;
+            $data["daily_stats"] = $statsByDay;
+            $data["totals"] = $totals;
 
         } catch (Exception $error) {
             Log::error("Failed to get admin dashboard stats.Error:" . $error);

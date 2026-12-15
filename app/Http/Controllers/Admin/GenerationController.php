@@ -73,11 +73,16 @@ class GenerationController extends BaseAdminController
     }
 
     public function asyncGenerationsProviderReport(AdminDashboardProviderReportRequest $request):JsonResponse{
-        return PixelForgeService::getUsage(Carbon::parse($request->input("from_date")), Carbon::parse($request->input("to_date")))->toAsyncResponse();
+        $fromDate = Carbon::parse($request->input("from_date"))->startOfDay();
+        $toDate = Carbon::parse($request->input("to_date"))->endOfDay();
+
+        return PixelForgeService::getUsage($fromDate, $toDate)->toAsyncResponse();
     }
 
     public function asyncGenerationsReport(AdminDashboardReportRequest $request):JsonResponse {
+        $fromDate = Carbon::parse($request->input("from_date"))->startOfDay();
+        $toDate = Carbon::parse($request->input("to_date"))->endOfDay();
         $user = $request->input("user_id") ? User::findOrFail($request->input("user_id")) : null;
-        return GenerationService::getAdminDashboardStats(Carbon::parse($request->input("from_date")), Carbon::parse($request->input("to_date")), $user)->toAsyncResponse();
+        return GenerationService::getAdminDashboardStats($fromDate, $toDate, $user)->toAsyncResponse();
     }
 }

@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Enum\User\Type;
 use App\Http\Controllers\Base\BaseAdminController;
 use App\Models\User;
+use App\Repositories\ServiceResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -36,5 +38,10 @@ class UserController extends BaseAdminController
             "credits" => $user->credits()->latest()->paginate(10, ['*'], 'credits_page')->withQueryString(),
             "generations" => $user->generations()->latest()->paginate(10, ['*'], 'generations_page')->withQueryString(),
         ]);
+    }
+
+
+    public function asyncUsers():JsonResponse {
+        return (new ServiceResponse(null, ["users" => User::where("type", Type::CLIENT)->get()]))->toAsyncResponse();
     }
 }
