@@ -1,24 +1,46 @@
 <template>
     <div>
-        <p class="eyebrow">Administration</p>
-        <h1 class="mt-3 text-3xl font-semibold tracking-tight break-words sm:text-4xl">Welcome back, {{ user.name }}.</h1>
-        <p class="mt-3 text-muted">Your platform, all in one place.</p>
-
-        <div class="mt-10 rounded-3xl border border-line bg-white px-6 py-16 text-center sm:px-10 sm:py-20">
-            <span class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-ink text-3xl text-accent" aria-hidden="true">✳</span>
-            <h2 class="mt-6 text-2xl font-semibold tracking-tight">Platform overview</h2>
-            <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted">This is your space for an overview of users and generations.</p>
-        </div>
+        <section class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-label="Balance totals">
+            <div v-for="balance in balances" :key="balance.key" class="min-w-0 rounded-2xl border border-line bg-white p-6">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-sm font-medium text-muted">{{ balance.label }}</h2>
+                    <Wallet class="size-5 text-muted" aria-hidden="true" />
+                </div>
+                <p class="mt-5 text-4xl font-semibold tracking-tight break-all tabular-nums">${{ balance.balance }}</p>
+            </div>
+        </section>
     </div>
 </template>
 
 <script>
-import AuthService from "@/Service/AuthService";
+import { Wallet } from "@lucide/vue";
+import BalanceService from "@/Service/BalanceService";
 
 export default {
-    computed: {
-        user: function(){
-            return AuthService.getUser();
+    components: {
+        Wallet
+    },
+
+    data() {
+        return {
+            balances: []
+        };
+    },
+
+    mounted: async function(){
+        await this.getBalancesSum();
+    },
+
+    methods: {
+        getBalancesSum: async function(){
+            const response = await BalanceService.getBalancesSum();
+
+            if(response.errors){
+                response.showErrors();
+                return;
+            }
+
+            this.balances = response.data;
         }
     }
 };

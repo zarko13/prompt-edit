@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\BalanceController as AdminBalanceController;
 use App\Http\Controllers\Admin\CreditController as AdminCreditController;
 use App\Http\Controllers\Admin\GenerationController as AdminGenerationController;
 use App\Http\Controllers\Admin\TransactionController;
@@ -52,4 +53,6 @@ Route::prefix("admin")->group(function () {
 
     Route::get("generations", [AdminGenerationController::class, "index"]);
     Route::get("generations/{id}", [AdminGenerationController::class, "show"]);
+
+    Route::get("async/balances-sum", [AdminBalanceController::class, "asyncBalancesSum"]);
 });

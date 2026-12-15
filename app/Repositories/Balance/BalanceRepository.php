@@ -15,4 +15,8 @@ class BalanceRepository
     public static function getClientBalanceOrFail(User $user, Type $type): Balance {
         return Balance::where("user_id", $user->id)->where("type", $type)->firstOrFail();
     }
+
+    public static function getBalancesSumByType(Type $type): float {
+        return Balance::where("type", $type)->sum("balance");
+    }
 }
