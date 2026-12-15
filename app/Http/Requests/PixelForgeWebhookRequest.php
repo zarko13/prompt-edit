@@ -20,7 +20,7 @@ class PixelForgeWebhookRequest extends FormRequest
         $rules = [
             "id" => ["required", "unique:webhooks,reference"],
             "type" => ["required", Rule::enum(Type::class)],
-            "data'" => ["nullable", "array"],
+            "data" => ["nullable", "array"],
         ];
 
 

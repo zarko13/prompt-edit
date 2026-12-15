@@ -59,7 +59,7 @@ class WebhookService
 
         try {
 
-            $webhook = Webhook::firstOrCreate([
+            $webhook = Webhook::firstOrCreate(
                 [
                     "reference" => $payload["id"]
                 ],
@@ -67,7 +67,7 @@ class WebhookService
                     "type" => Type::PING,
                     "payload" => $payload
                 ]
-            ]);
+            );
 
             $data['webhook'] = $webhook;
         } catch (Exception $error) {
