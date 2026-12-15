@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CreditController as AdminCreditController;
+use App\Http\Controllers\Admin\GenerationController as AdminGenerationController;
 use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WebhookController;
@@ -48,4 +49,6 @@ Route::prefix("admin")->group(function () {
     Route::get("webhooks/{id}", [WebhookController::class, "show"]);
 
     Route::get("transactions", [TransactionController::class, "index"]);
+
+    Route::get("generations", [AdminGenerationController::class, "index"]);
 });

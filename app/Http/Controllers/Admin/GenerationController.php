@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enum\Generation\Quality;
+use App\Enum\Generation\Size;
+use App\Enum\Generation\Status;
+use App\Http\Controllers\Base\BaseAdminController;
+use App\Models\Generation;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class GenerationController extends BaseAdminController
+{
+
+    public function index(Request $request): Response
+    {
+        $genrations = Generation::with(["user", "estimateBreakdown", "actualBreakdown"])->latest();
+        if($request->filled("from_date")){
+            $genrations->where("created_at", ">=", Carbon::parse($request->input("from_date"))->startOfDay());
+        }
+
+        if($request->filled("to_date")){
+            $genrations->where("created_at", "<=", Carbon::parse($request->input("to_date"))->endOfDay());
+        }
+
+        if($request->filled("status")){
+            $genrations->where("status", $request->input("status"));
+        }
+
+        if($request->filled("quality")){
+            $genrations->where("quality", $request->input("quality"));
+        }
+
+        if($request->filled("size")){
+            $genrations->where("size", $request->input("size"));
+        }
+
+
+        return Inertia::render("Auth/Admin/Generations", [
+            "genrations" => $genrations->paginate(10)->withQueryString(),
+            "sizes" => Size::options(),
+            "qualities" => Quality::options(),
+            "statuses" => Status::options(),
+        ]);
+    }
+}

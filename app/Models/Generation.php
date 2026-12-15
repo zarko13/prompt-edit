@@ -25,7 +25,9 @@ class Generation extends Model
         "display_size",
         "display_quality",
         "has_image",
-        "status_class"
+        "status_class",
+        "provider_cost",
+        "profit"
     ];
 
     protected $fillable = [
